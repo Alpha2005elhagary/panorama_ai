@@ -471,8 +471,12 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.outlineVariant),
           ),
-          child: TextField(
+          child: TextFormField(
             initialValue: initialValue,
+            onChanged: isUrl
+                ? (val) =>
+                    context.read<SettingsViewModel>().updateBackendUrl(val)
+                : null,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontFamily: 'JetBrains Mono',
               color: AppColors.onSurface,
