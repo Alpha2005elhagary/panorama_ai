@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../viewmodels/viewmodels.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/google_icon.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -156,39 +157,69 @@ class _LoginViewState extends State<LoginView> {
                 ],
               ).animate().fadeIn(delay: 900.ms),
               const SizedBox(height: 20),
-              // Social Login Cards
-              Row(
-                children: [
-                  Expanded(
-                    child: _SocialLoginButton(
-                      icon: Icons.public,
-                      label: 'Google',
-                      onPressed: () async {
-                        final success = await vm.signInWithGoogle();
-                        if (!mounted) return;
-                        if (success) {
-                          context.go('/home');
-                        } else if (vm.errorMessage != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(vm.errorMessage!),
-                              backgroundColor: AppColors.error,
-                            ),
-                          );
-                        }
-                      },
+              // Primary Google OAuth2 CTA (Appwrite token flow)
+              SizedBox(
+                width: double.infinity,
+                child: GlassCard(
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  borderRadius: 16,
+                  child: InkWell(
+                    onTap: vm.isAuthorizing
+                        ? null
+                        : () async {
+                            final success = await vm.signInWithGoogle();
+                            if (!mounted) return;
+                            if (success) {
+                              context.go('/home');
+                            } else if (vm.errorMessage != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(vm.errorMessage!),
+                                  backgroundColor: AppColors.error,
+                                ),
+                              );
+                            }
+                          },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (vm.isAuthorizing)
+                            const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.textPrimary,
+                                ),
+                              ),
+                            )
+                          else
+                            const GoogleIcon(size: 20),
+                          const SizedBox(width: 10),
+                          Text(
+                            vm.isAuthorizing
+                                ? 'Signing in with Google...'
+                                : 'Sign in with Google',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(color: AppColors.textPrimary),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _SocialLoginButton(
-                      icon: Icons.phone_iphone,
-                      label: 'Apple',
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
+                ),
               ).animate().fadeIn(delay: 1000.ms),
+              const SizedBox(height: 12),
+              _SocialLoginButton(
+                icon: Icons.phone_iphone,
+                label: 'Apple',
+                onPressed: () {},
+              ).animate().fadeIn(delay: 1050.ms),
               const Spacer(),
               // Footer Toggle
               Center(

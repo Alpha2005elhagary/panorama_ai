@@ -120,6 +120,29 @@ class HomeDashboardView extends StatelessWidget {
                             onPressed: () {},
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainer,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.outlineVariant),
+                          ),
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            tooltip: 'Sign out',
+                            icon: const Icon(
+                              Icons.logout_rounded,
+                              color: AppColors.error,
+                              size: 20,
+                            ),
+                            onPressed: () async {
+                              await context.read<AuthViewModel>().signOut();
+                              if (context.mounted) context.go('/login');
+                            },
+                          ),
+                        ),
                       ],
                     ).animate().fadeIn(delay: 100.ms).slideY(begin: -0.15, end: 0),
 
