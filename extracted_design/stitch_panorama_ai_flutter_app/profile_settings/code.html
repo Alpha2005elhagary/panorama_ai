@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile &amp; Settings — PANORAMA AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-indigo': '#6366F1',
+        'vibrant-purple': '#8B5CF6',
+        'cyan-neon': '#06B6D4',
+        'onyx': '#0D0F12',
+        'dark-slate': '#161920',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'surface': '#0D0F12',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#161920',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#1E222B',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#64748B',
+        'outline-variant': '#262B36',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2F2EBE',
+        'on-primary-container': '#E1E0FF',
+        'secondary': '#06B6D4',
+        'on-secondary': '#001F26',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Account &amp; Engine</p>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tracking-tight">Profile &amp; Settings</h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-gutter-xl flex-1">
+      
+      <!-- User Identity Card -->
+      <section class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <img src="images/image_1.png" alt="Alex Rivera portrait" class="w-14 h-14 rounded-full object-cover border border-electric-indigo/60 shrink-0">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Alex Rivera</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">alex.rivera@panorama.ai</p>
+          </div>
+        </div>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Edit</span>
+        </button>
+      </section>
+
+      <!-- API & Server Settings -->
+      <section class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-cyan-neon" aria-hidden="true">dns</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">API &amp; Server Settings</h2>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs text-success">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">24ms</span>
+          </span>
+        </div>
+
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Python Stitching Backend URL</span>
+          <input type="url" value="http://192.168.1.42:8000" placeholder="http://&lt;ip&gt;:8000" class="w-full px-gutter-lg py-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm placeholder:text-outline focus:border-electric-indigo focus:ring-1 focus:ring-electric-indigo focus:outline-none">
+        </label>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:border-cyan-neon active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Test Connection</span>
+        </button>
+      </section>
+
+      <!-- Storage Management -->
+      <section class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">storage</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Storage Management</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">142 MB cache</span>
+        </div>
+
+        <div class="flex items-center justify-between py-gutter-xs border-b border-outline-variant">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Offline Frame Sync</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Ready</span>
+        </div>
+
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-surface border border-error/60 text-error hover:border-error">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Clear Cache</span>
+        </button>
+      </section>
+
+      <!-- Theme & App Info -->
+      <section class="p-gutter-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">dark_mode</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Dark Theme</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" aria-label="Toggle dark theme" class="w-11 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end">
+            <span class="w-5 h-5 rounded-full bg-on-primary"></span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">App Version</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">v2.4.0 (Build 108)</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Open Source Licenses</span>
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Glass Bottom Navigation Bar -->
+    <nav aria-label="Main navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40">
+      <div class="px-gutter-md py-gutter-sm rounded-xl bg-surface-container/85 backdrop-blur-xl border border-outline-variant shadow-2xl grid grid-cols-4 items-center gap-gutter-xs">
+        <a href="../home-dashboard/HomeDashboard.html" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../stitch-studio/StitchStudio.html" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Studio</span>
+        </a>
+        <a href="../history-gallery/HistoryGallery.html" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md">photo_library</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Gallery</span>
+        </a>
+        <a href="../profile-settings/ProfileSettings.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface bg-surface-container-high">
+          <span class="material-symbols-outlined text-title-md text-cyan-neon" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard — PANORAMA AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-indigo': '#6366F1',
+        'vibrant-purple': '#8B5CF6',
+        'cyan-neon': '#06B6D4',
+        'onyx': '#0D0F12',
+        'dark-slate': '#161920',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'surface': '#0D0F12',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#161920',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#1E222B',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#64748B',
+        'outline-variant': '#262B36',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2F2EBE',
+        'on-primary-container': '#E1E0FF',
+        'secondary': '#06B6D4',
+        'on-secondary': '#001F26',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Welcome back, Alex</p>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">PANORAMA AI</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- COMPONENT: chip-with-icon -->
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Server Online</span>
+        </button>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container/80 backdrop-blur-md border border-outline-variant text-on-surface hover:bg-surface-container-high active:scale-[0.96] transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md">notifications</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-gutter-xl flex-1">
+      
+      <!-- Hero Banner: Create New Panorama -->
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative overflow-hidden rounded-xl bg-surface-container border border-outline-variant shadow-2xl">
+        <div class="relative h-48 w-full">
+          <img src="images/image_1.png" alt="Alpine mountain ridge panorama at twilight" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/70 to-transparent"></div>
+        </div>
+        <div class="relative p-gutter-xl -mt-12 flex flex-col gap-gutter-md">
+          <header class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">Create New Panorama</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Align and blend multi-frame captures with OpenCV homography in seconds.</p>
+          </header>
+          <footer class="pt-gutter-xs">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-gradient-to-r from-primary to-primary-container text-on-primary shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Stitching</span>
+            </button>
+          </footer>
+        </div>
+      </article>
+
+      <!-- Stats Row: 3 Glass Metric Cards -->
+      <section aria-label="Workspace telemetry" class="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-md rounded-md bg-surface-container/80 backdrop-blur-xl border border-outline-variant flex flex-col justify-between gap-gutter-xs h-full">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Panoramas</span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">42</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">+6 this wk</span>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-md rounded-md bg-surface-container/80 backdrop-blur-xl border border-outline-variant flex flex-col justify-between gap-gutter-xs h-full">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Avg Time</span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">1.8s</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-cyan-neon">ORB + GPU</span>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-md rounded-md bg-surface-container/80 backdrop-blur-xl border border-outline-variant flex flex-col justify-between gap-gutter-xs h-full">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">HD Exports</span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">18</p>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">4K / 8K</span>
+        </article>
+      </section>
+
+      <!-- Recent Projects Carousel -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent Projects</h2>
+          <a href="../history-gallery/HistoryGallery.html" class="inline-flex items-center gap-gutter-xs text-cyan-neon hover:opacity-80">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">View All</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="flex gap-gutter-md overflow-x-auto pb-gutter-sm -mx-page-margin px-page-margin snap-x">
+          <!-- Recent Card 1 -->
+          <!-- COMPONENT: card-interactive -->
+          <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="snap-start shrink-0 w-64 rounded-md bg-surface-container border border-outline-variant overflow-hidden flex flex-col">
+            <div class="relative h-32 w-full">
+              <img src="images/image_2.png" alt="Tokyo Bay Skyline panorama" class="w-full h-full object-cover">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant text-cyan-neon absolute top-gutter-sm left-gutter-sm tabular-nums">8K</span>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Tokyo Bay Skyline</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Today, 14:20 • 7 frames</p>
+              </div>
+              <button type="button" aria-label="Share Tokyo Bay Skyline" class="shrink-0 w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center justify-center text-on-surface hover:border-cyan-neon">
+                <span class="material-symbols-outlined text-body-md">share</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Recent Card 2 -->
+          <!-- COMPONENT: card-interactive -->
+          <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="snap-start shrink-0 w-64 rounded-md bg-surface-container border border-outline-variant overflow-hidden flex flex-col">
+            <div class="relative h-32 w-full">
+              <img src="images/image_3.png" alt="Red Rock Canyon Dusk panorama" class="w-full h-full object-cover">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant text-on-surface absolute top-gutter-sm left-gutter-sm tabular-nums">4K</span>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Red Rock Canyon</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dec 19 • 5 frames</p>
+              </div>
+              <button type="button" aria-label="Share Red Rock Canyon" class="shrink-0 w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center justify-center text-on-surface hover:border-cyan-neon">
+                <span class="material-symbols-outlined text-body-md">share</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Glass Bottom Navigation Bar -->
+    <nav aria-label="Main navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40">
+      <div class="px-gutter-md py-gutter-sm rounded-xl bg-surface-container/85 backdrop-blur-xl border border-outline-variant shadow-2xl grid grid-cols-4 items-center gap-gutter-xs">
+        <a href="../home-dashboard/HomeDashboard.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface bg-surface-container-high">
+          <span class="material-symbols-outlined text-title-md text-cyan-neon" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../stitch-studio/StitchStudio.html" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Studio</span>
+        </a>
+        <a href="../history-gallery/HistoryGallery.html" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md">photo_library</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Gallery</span>
+        </a>
+        <a href="../profile-settings/ProfileSettings.html" class="flex flex-col items-center justify-center py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>

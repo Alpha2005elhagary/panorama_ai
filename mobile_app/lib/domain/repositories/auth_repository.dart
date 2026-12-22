@@ -1,0 +1,36 @@
+import '../entities/entities.dart';
+
+/// Contract for authentication operations in the domain layer.
+abstract class AuthRepository {
+  /// Returns the currently signed-in user, or `null` if no valid session exists.
+  Future<AppUser?> getCurrentUser();
+
+  /// Step 1 of Appwrite OAuth2 token flow: requests a Google login URL.
+  Future<String> createGoogleOAuthTokenUrl({
+    required String successUrl,
+    required String failureUrl,
+  });
+
+  /// Step 2 of Appwrite OAuth2 token flow: exchanges `tokenId` + `secret`
+  /// for an authenticated session and returns the signed-in user.
+  Future<AppUser> createSessionFromToken({
+    required String tokenId,
+    required String secret,
+  });
+
+  /// Signs in with email and password.
+  Future<AppUser> signInWithEmail({
+    required String email,
+    required String password,
+  });
+
+  /// Registers a new user account and creates a session.
+  Future<AppUser> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+  });
+
+  /// Deletes the current session.
+  Future<void> signOut();
+}

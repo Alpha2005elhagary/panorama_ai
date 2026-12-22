@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding — PANORAMA AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-indigo': '#6366F1',
+        'vibrant-purple': '#8B5CF6',
+        'cyan-neon': '#06B6D4',
+        'onyx': '#0D0F12',
+        'dark-slate': '#161920',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'surface': '#0D0F12',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#161920',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#1E222B',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#64748B',
+        'outline-variant': '#262B36',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2F2EBE',
+        'on-primary-container': '#E1E0FF',
+        'secondary': '#06B6D4',
+        'on-secondary': '#001F26',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar with Skip -->
+    <header class="flex items-center justify-between">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-cyan-neon tabular-nums" id="step-counter">01 / 03</span>
+      <a href="../auth-login/Login.html" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Skip</span>
+      </a>
+    </header>
+
+    <!-- Step Content -->
+    <main class="flex flex-col gap-gutter-xl my-auto py-gutter-lg">
+      <!-- Step 1 -->
+      <section id="step-1" class="flex flex-col gap-gutter-xl">
+        <div class="rounded-xl overflow-hidden bg-surface-container border border-outline-variant aspect-[4/3] shadow-2xl">
+          <img src="images/image_1.png" alt="Wide-angle multi-frame camera capture" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Capture Every Perspective</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Select overlapping wide-angle frames from your camera or gallery with instant slot ordering.</p>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section id="step-2" hidden class="flex flex-col gap-gutter-xl">
+        <div class="rounded-xl overflow-hidden bg-surface-container border border-outline-variant aspect-[4/3] shadow-2xl">
+          <img src="images/image_2.png" alt="Computer vision keypoint matching and homography" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Smart Computer Vision Stitching</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Automatic ORB/SIFT keypoint detection, homography alignment, and multi-band blending powered by OpenCV.</p>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section id="step-3" hidden class="flex flex-col gap-gutter-xl">
+        <div class="rounded-xl overflow-hidden bg-surface-container border border-outline-variant aspect-[4/3] shadow-2xl relative">
+          <img src="images/image_3.png" alt="High-resolution 8K panoramic output" class="w-full h-full object-cover">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant text-cyan-neon absolute top-gutter-sm left-gutter-sm tabular-nums">8K ULTRA-HD</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Export &amp; Relive in High Fidelity</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Inspect every detail with interactive pan and zoom, then export to local storage or sync to your server.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="flex flex-col gap-gutter-lg">
+      <!-- Indicator Pills -->
+      <div class="flex items-center justify-center gap-gutter-sm" role="tablist" aria-label="Onboarding steps">
+        <button type="button" data-step-dot="1" aria-label="Step 1" class="w-8 h-2 rounded-full bg-cyan-neon"></button>
+        <button type="button" data-step-dot="2" aria-label="Step 2" class="w-2 h-2 rounded-full bg-surface-container-high"></button>
+        <button type="button" data-step-dot="3" aria-label="Step 3" class="w-2 h-2 rounded-full bg-surface-container-high"></button>
+      </div>
+
+      <!-- Next / Get Started -->
+      <button id="next-step-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-gradient-to-r from-primary to-primary-container text-on-primary shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Next Step</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </button>
+      <a id="get-started-link" hidden href="../auth-login/Login.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-gradient-to-r from-primary to-primary-container text-on-primary shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Started</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      let current = 1;
+      const steps = [document.getElementById('step-1'), document.getElementById('step-2'), document.getElementById('step-3')];
+      const dots = document.querySelectorAll('[data-step-dot]');
+      const counter = document.getElementById('step-counter');
+      const nextBtn = document.getElementById('next-step-btn');
+      const getStartedLink = document.getElementById('get-started-link');
+
+      function renderStep(n) {
+        current = n;
+        steps.forEach((el, idx) => {
+          if (idx + 1 === n) el.removeAttribute('hidden');
+          else el.setAttribute('hidden', '');
+        });
+        dots.forEach((dot, idx) => {
+          if (idx + 1 === n) {
+            dot.className = 'w-8 h-2 rounded-full bg-cyan-neon';
+          } else {
+            dot.className = 'w-2 h-2 rounded-full bg-surface-container-high';
+          }
+        });
+        counter.textContent = '0' + n + ' / 03';
+        if (n === 3) {
+          nextBtn.setAttribute('hidden', '');
+          getStartedLink.removeAttribute('hidden');
+        } else {
+          nextBtn.removeAttribute('hidden');
+          getStartedLink.setAttribute('hidden', '');
+        }
+      }
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => renderStep(Number(dot.getAttribute('data-step-dot'))));
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        if (current < 3) {
+          renderStep(current + 1);
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

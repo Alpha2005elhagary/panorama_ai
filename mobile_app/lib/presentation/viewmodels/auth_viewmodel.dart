@@ -1,0 +1,294 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/services/deep_link_handler.dart';
+import '../../domain/entities/entities.dart';
+import '../../domain/usecases/auth_usecases.dart';
+
+enum AuthStatus {
+  /// Session check is running on app start.
+  restoringSession,
+
+  /// No session exists - user should sign in.
+  signedOut,
+
+  /// OAuth2 browser flow is currently active.
+  authorizing,
+
+  /// Valid authenticated session is active.
+  authenticated,
+}
+
+/// ViewModel managing authentication state strictly via Domain UseCases.
+class AuthViewModel extends ChangeNotifier {
+  final GetCurrentUserUseCase _getCurrentUser;
+  final CreateGoogleOAuthTokenUseCase _createGoogleOAuthToken;
+  final CreateSessionFromTokenUseCase _createSessionFromToken;
+  final SignInWithEmailUseCase _signInWithEmail;
+  final SignUpWithEmailUseCase _signUpWithEmail;
+  final SignOutUseCase _signOutUseCase;
+
+  AppUser? _user;
+  bool _isLoading = false;
+  AuthStatus _status = AuthStatus.restoringSession;
+  String? _errorMessage;
+  bool _authorizing = false;
+
+  Completer<bool>? _googleCompleter;
+  Timer? _authorizeTimeout;
+  StreamSubscription<DeepLinkEvent>? _deepLinkSubscription;
+
+  AuthViewModel({
+    required GetCurrentUserUseCase getCurrentUser,
+    required CreateGoogleOAuthTokenUseCase createGoogleOAuthToken,
+    required CreateSessionFromTokenUseCase createSessionFromToken,
+    required SignInWithEmailUseCase signInWithEmail,
+    required SignUpWithEmailUseCase signUpWithEmail,
+    required SignOutUseCase signOutUseCase,
+  })  : _getCurrentUser = getCurrentUser,
+        _createGoogleOAuthToken = createGoogleOAuthToken,
+        _createSessionFromToken = createSessionFromToken,
+        _signInWithEmail = signInWithEmail,
+        _signUpWithEmail = signUpWithEmail,
+        _signOutUseCase = signOutUseCase {
+    unawaited(checkAuth());
+  }
+
+  // ---------------------------------------------------------------- getters
+
+  bool get isLoading => _isLoading;
+  AppUser? get user => _user;
+  AuthStatus get status => _status;
+  String? get errorMessage => _errorMessage;
+  bool get isAuthenticated =>
+      _user != null && _status == AuthStatus.authenticated;
+  bool get isResolving => _status == AuthStatus.restoringSession;
+  bool get isAuthorizing => _authorizing;
+
+  // ------------------------------------------------------------------ auth
+
+  /// Restores the existing Appwrite session if one is active.
+  Future<void> checkAuth() async {
+    _status = AuthStatus.restoringSession;
+    notifyListeners();
+
+    final current = await _getCurrentUser();
+    _user = current;
+    _status = current != null ? AuthStatus.authenticated : AuthStatus.signedOut;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  /// Starts the Appwrite OAuth2 token flow for Google Sign-In.
+  Future<bool> signInWithGoogle() async {
+    if (_authorizing) return false;
+
+    _authorizing = true;
+    _errorMessage = null;
+    _status = AuthStatus.authorizing;
+    notifyListeners();
+
+    final completer = Completer<bool>();
+    _googleCompleter = completer;
+
+    _authorizeTimeout = Timer(const Duration(seconds: 180), () {
+      if (!completer.isCompleted) {
+        _authorizing = false;
+        _googleCompleter = null;
+        _status = AuthStatus.signedOut;
+        _errorMessage = 'Sign-in timed out. Please try again.';
+        notifyListeners();
+        completer.complete(false);
+      }
+    });
+
+    try {
+      final loginUrl = await _createGoogleOAuthToken(
+        successUrl: AppConstants.appwriteOAuthSuccessUrl,
+        failureUrl: AppConstants.appwriteOAuthFailureUrl,
+      );
+
+      final launched = await _openExternalUrl(loginUrl);
+      if (!launched) {
+        _authorizing = false;
+        _googleCompleter = null;
+        _status = AuthStatus.signedOut;
+        _errorMessage = 'Unable to open the Google sign-in page.';
+        notifyListeners();
+        if (!completer.isCompleted) completer.complete(false);
+        return false;
+      }
+
+      final ok = await completer.future;
+      _authorizing = false;
+      _googleCompleter = null;
+      _status = ok ? AuthStatus.authenticated : AuthStatus.signedOut;
+      notifyListeners();
+      return ok;
+    } catch (e) {
+      _authorizing = false;
+      _googleCompleter = null;
+      _status = AuthStatus.signedOut;
+      _errorMessage = _describe(e);
+      notifyListeners();
+      if (!completer.isCompleted) completer.complete(false);
+      return false;
+    } finally {
+      _authorizeTimeout?.cancel();
+      _authorizeTimeout = null;
+    }
+  }
+
+  /// Handles deep link callbacks from `appwrite-callback-<projectId>://`.
+  Future<bool> handleDeepLink(DeepLinkEvent event) async {
+    if (event.status == DeepLinkStatus.success) {
+      final tokenId = event.tokenId;
+      final secret = event.secret;
+      if (tokenId == null || secret == null) {
+        _errorMessage = 'Missing OAuth2 credentials in the callback URL.';
+        _status = AuthStatus.signedOut;
+        notifyListeners();
+        _completeGoogle(false);
+        return false;
+      }
+
+      _isLoading = true;
+      notifyListeners();
+      try {
+        _user = await _createSessionFromToken(tokenId: tokenId, secret: secret);
+        _status = AuthStatus.authenticated;
+        _errorMessage = null;
+        _isLoading = false;
+        notifyListeners();
+        _completeGoogle(true);
+        return true;
+      } catch (e) {
+        _errorMessage = _describe(e);
+        _status = AuthStatus.signedOut;
+        _isLoading = false;
+        notifyListeners();
+        _completeGoogle(false);
+        return false;
+      }
+    }
+
+    _errorMessage = event.error ?? 'Sign-in was cancelled. Please try again.';
+    _status = AuthStatus.signedOut;
+    notifyListeners();
+    _completeGoogle(false);
+    return false;
+  }
+
+  void attachToDeepLinks() {
+    if (_deepLinkSubscription != null) return;
+    _deepLinkSubscription =
+        DeepLinkHandler.instance.events.listen(handleDeepLink);
+  }
+
+  Future<bool> signIn(String email, String password) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _user = await _signInWithEmail(email: email, password: password);
+      _status = AuthStatus.authenticated;
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = _describe(e);
+      _status = AuthStatus.signedOut;
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> signUp(String name, String email, String password) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _user = await _signUpWithEmail(
+        name: name,
+        email: email,
+        password: password,
+      );
+      _status = AuthStatus.authenticated;
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = _describe(e);
+      _status = AuthStatus.signedOut;
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> signOut() async {
+    _isLoading = true;
+    _authorizing = false;
+    _completeGoogle(false);
+    _authorizeTimeout?.cancel();
+    _authorizeTimeout = null;
+    notifyListeners();
+
+    try {
+      await _signOutUseCase();
+    } catch (e) {
+      debugPrint('Auth: sign-out failed: $e');
+    }
+
+    _user = null;
+    _status = AuthStatus.signedOut;
+    _errorMessage = null;
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  void clearError() {
+    if (_errorMessage == null) return;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void _completeGoogle(bool value) {
+    final c = _googleCompleter;
+    _googleCompleter = null;
+    if (c != null && !c.isCompleted) {
+      c.complete(value);
+    }
+  }
+
+  Future<bool> _openExternalUrl(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return false;
+    if (!await canLaunchUrl(uri)) return false;
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  String _describe(Object error) {
+    final text = error.toString();
+    final lower = text.toLowerCase();
+    if (lower.contains('invalid') || lower.contains('session')) {
+      return 'Authentication failed. Please try again.';
+    }
+    return text.isEmpty ? 'Sign-in failed. Please try again.' : text;
+  }
+
+  @override
+  void dispose() {
+    _deepLinkSubscription?.cancel();
+    _deepLinkSubscription = null;
+    _authorizeTimeout?.cancel();
+    _authorizeTimeout = null;
+    super.dispose();
+  }
+}
