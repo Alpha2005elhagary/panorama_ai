@@ -14,6 +14,25 @@ import 'package:panorama_mobile_app/presentation/routes/app_router.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Log uncaught Flutter errors to the console.
+  FlutterError.onError = FlutterError.dumpErrorToConsole;
+
+  // Show a readable banner instead of the default red screen.
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        color: Colors.red.shade100,
+        child: SingleChildScrollView(
+          child: Text(
+            details.exception.toString(),
+            style: TextStyle(color: Colors.red.shade900, fontSize: 12),
+          ),
+        ),
+      ),
+    );
+  };
+
   // Initialize Clean Architecture DI container (DataSources -> Repos -> UseCases -> ViewModels)
   await ServiceLocator.init();
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -374,6 +375,17 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Saves a local avatar image path (or clears it with null).
   Future<void> updateProfileAvatar(String? path) async {
+    // Clean up old avatar files when clearing.
+    if (path == null || path.isEmpty) {
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        for (final f in dir.listSync()) {
+          if (f is File && f.path.contains('profile_avatar')) {
+            f.deleteSync();
+          }
+        }
+      } catch (_) {}
+    }
     await _localStorage.saveAvatarPath(path);
     if (_user != null) {
       _user = path == null || path.isEmpty

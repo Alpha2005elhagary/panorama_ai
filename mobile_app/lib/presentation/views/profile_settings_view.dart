@@ -438,12 +438,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
 
   Future<void> _editProfile() async {
     final authVM = context.read<AuthViewModel>();
-    final nameCtrl = TextEditingController(text: authVM.user?.name ?? '');
-    String? avatarPath = authVM.user?.avatarPath;
-    bool saving = false;
-    String? error;
-
-    await showModalBottomSheet<void>(
+    final result = await showModalBottomSheet<Map<String, String?>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceContainer,
@@ -451,6 +446,9 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
+        final nameCtrl = TextEditingController(text: authVM.user?.name ?? '');
+        String? avatarPath = authVM.user?.avatarPath;
+        String? error;
         return StatefulBuilder(
           builder: (context, setSheetState) {
             Future<void> pickPhoto() async {
@@ -467,7 +465,6 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                   '${dir.path}/profile_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
                 );
                 await File(picked.path).copy(dest.path);
-                // Remove older avatar files to avoid buildup.
                 try {
                   for (final f in dir.listSync()) {
                     if (f is File &&
@@ -484,37 +481,15 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
               }
             }
 
-            Future<void> save() async {
+            void save() {
               if (nameCtrl.text.trim().isEmpty) {
                 setSheetState(() => error = 'Name cannot be empty.');
                 return;
               }
-              setSheetState(() {
-                saving = true;
-                error = null;
+              Navigator.of(sheetContext).pop(<String, String?>{
+                'name': nameCtrl.text.trim(),
+                'avatar': avatarPath,
               });
-              try {
-                final ok = await authVM.updateProfileName(nameCtrl.text);
-                if (ok) {
-                  await authVM.updateProfileAvatar(avatarPath);
-                }
-                if (!sheetContext.mounted) return;
-                if (ok) {
-                  Navigator.of(sheetContext).pop();
-                  _showSnack('Profile updated');
-                  return;
-                }
-                setSheetState(() {
-                  saving = false;
-                  error = authVM.errorMessage ?? 'Could not update profile.';
-                });
-              } catch (e) {
-                if (!sheetContext.mounted) return;
-                setSheetState(() {
-                  saving = false;
-                  error = 'Could not update profile: $e';
-                });
-              }
             }
 
             return Padding(
@@ -539,11 +514,10 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                     SizedBox(height: 16),
                     Text(
                       'Edit Profile',
-                      style:
-                          Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                              ),
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
                     SizedBox(height: 20),
                     Stack(
@@ -645,7 +619,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                       width: double.infinity,
                       height: 52,
                       child: ElevatedButton(
-                        onPressed: saving ? null : save,
+                        onPressed: save,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -653,16 +627,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: saving
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text('Save Changes'),
+                        child: Text('Save Changes'),
                       ),
                     ),
                   ],
@@ -674,6 +639,19 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       },
     );
     nameCtrl.dispose();
+
+    if (result == null) return;
+    try {
+      final name = result['name'];
+      final avatar = result['avatar'];
+      if (name != null && name.isNotEmpty) {
+        await authVM.updateProfileName(name);
+      }
+      await authVM.updateProfileAvatar(avatar);
+      if (mounted) _showSnack('Profile updated');
+    } catch (e) {
+      if (mounted) _showSnack('Could not update profile: $e', error: true);
+    }
   }
 
   Future<void> _signOut() async {
