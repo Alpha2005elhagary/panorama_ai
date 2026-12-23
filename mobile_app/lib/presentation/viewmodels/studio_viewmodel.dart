@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../data/models/panorama_project.dart';
 import '../../domain/usecases/panorama_usecases.dart';
@@ -6,17 +9,30 @@ import '../../domain/usecases/panorama_usecases.dart';
 /// ViewModel managing stitching studio workflow via Domain UseCases.
 class StudioViewModel extends ChangeNotifier {
   final StitchImagesUseCase? _stitchImages;
+  final AddProjectUseCase? _addProject;
+  final SaveHistoryUseCase? _saveHistory;
+  final ImagePicker _picker;
 
-  final List<String> _selectedFrames = ['IMG_401', 'IMG_402', 'IMG_403'];
+  final List<String> _selectedFrames = [];
   StitchMode _mode = StitchMode.homography;
   StitchResolution _resolution = StitchResolution.original;
   bool _isProcessing = false;
   double _progress = 0.0;
   int _activeStep = 0;
   String? _errorMessage;
+  Map<String, dynamic>? _lastResult;
+  PanoramaProject? _lastProject;
+  int _zoom = 1;
 
-  StudioViewModel({StitchImagesUseCase? stitchImages})
-      : _stitchImages = stitchImages;
+  StudioViewModel({
+    StitchImagesUseCase? stitchImages,
+    AddProjectUseCase? addProject,
+    SaveHistoryUseCase? saveHistory,
+    ImagePicker? picker,
+  })  : _stitchImages = stitchImages,
+        _addProject = addProject,
+        _saveHistory = saveHistory,
+        _picker = picker ?? ImagePicker();
 
   List<String> get selectedFrames => List.unmodifiable(_selectedFrames);
   StitchMode get mode => _mode;
@@ -25,6 +41,14 @@ class StudioViewModel extends ChangeNotifier {
   double get progress => _progress;
   int get activeStep => _activeStep;
   String? get errorMessage => _errorMessage;
+  Map<String, dynamic>? get lastResult => _lastResult;
+  PanoramaProject? get lastProject => _lastProject;
+  int get zoom => _zoom;
+
+  String frameName(int index) {
+    if (index < 0 || index >= _selectedFrames.length) return '';
+    return _selectedFrames[index].split(Platform.pathSeparator).last;
+  }
 
   void setMode(StitchMode newMode) {
     _mode = newMode;
@@ -36,14 +60,47 @@ class StudioViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void zoomIn() {
+    _zoom = (_zoom + 1).clamp(1, 3);
+    notifyListeners();
+  }
+
+  void zoomOut() {
+    _zoom = (_zoom - 1).clamp(1, 3);
+    notifyListeners();
+  }
+
+  /// Opens the system image picker and adds up to 6 frames.
+  Future<bool> pickImages() async {
+    try {
+      _errorMessage = null;
+      final picked = await _picker.pickMultiImage(imageQuality: 95);
+      if (picked.isEmpty) return false;
+      for (final image in picked) {
+        if (_selectedFrames.length >= 6) break;
+        if (!_selectedFrames.contains(image.path)) {
+          _selectedFrames.add(image.path);
+        }
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Could not open the image picker: $e';
+      notifyListeners();
+      return false;
+    }
+  }
+
   void reorderFrames(int oldIndex, int newIndex) {
     if (newIndex > oldIndex) newIndex -= 1;
+    if (oldIndex < 0 || oldIndex >= _selectedFrames.length) return;
     final item = _selectedFrames.removeAt(oldIndex);
-    _selectedFrames.insert(newIndex, item);
+    _selectedFrames.insert(newIndex.clamp(0, _selectedFrames.length), item);
     notifyListeners();
   }
 
   void removeFrame(int index) {
+    if (index < 0 || index >= _selectedFrames.length) return;
     _selectedFrames.removeAt(index);
     notifyListeners();
   }
@@ -53,35 +110,111 @@ class StudioViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> startStitching() async {
-    if (_selectedFrames.isEmpty) return;
+  void clearFrames() {
+    _selectedFrames.clear();
+    notifyListeners();
+  }
+
+  /// Sends all selected frames to the backend `/api/stitch` endpoint.
+  Future<bool> startStitching() async {
+    if (_isProcessing) return false;
+    final useCase = _stitchImages;
+    if (useCase == null) {
+      _errorMessage = 'Stitching service is not available.';
+      notifyListeners();
+      return false;
+    }
+    if (_selectedFrames.length < 2) {
+      _errorMessage = 'Select at least 2 frames to stitch.';
+      notifyListeners();
+      return false;
+    }
+
     _isProcessing = true;
     _errorMessage = null;
     _progress = 0.15;
     _activeStep = 0;
+    _lastResult = null;
+    _lastProject = null;
     notifyListeners();
 
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (!_isProcessing) return;
-    _progress = 0.58;
-    _activeStep = 1;
-    notifyListeners();
+    final stopwatch = Stopwatch()..start();
+    try {
+      _progress = 0.45;
+      _activeStep = 1;
+      notifyListeners();
 
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (!_isProcessing) return;
-    _progress = 1.0;
-    _activeStep = 2;
-    notifyListeners();
+      final result = await useCase(
+        imagePaths: List<String>.from(_selectedFrames),
+        mode: _mode.name,
+        resolution: _resolution.name,
+      );
+      stopwatch.stop();
 
-    await Future.delayed(const Duration(milliseconds: 400));
-    _isProcessing = false;
-    notifyListeners();
+      _progress = 0.85;
+      _activeStep = 2;
+      notifyListeners();
+
+      final now = DateTime.now();
+      final width = (result['width'] as num?)?.toInt() ?? 0;
+      final height = (result['height'] as num?)?.toInt() ?? 0;
+      final seconds = (result['processing_seconds'] as num?)?.toDouble() ??
+          stopwatch.elapsedMilliseconds / 1000;
+      final id = result['id']?.toString() ??
+          'pano_${now.millisecondsSinceEpoch}';
+      final resolutionLabel = width >= 7000
+          ? '8K'
+          : width >= 3500
+              ? '4K'
+              : 'HD';
+      final frameCount =
+          (result['frame_count'] as num?)?.toInt() ?? _selectedFrames.length;
+
+      final project = PanoramaProject(
+        id: id,
+        title:
+            'Panorama ${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+        resolutionLabel: resolutionLabel,
+        dimensions: width > 0 && height > 0 ? '$width × $height' : '—',
+        frameCount: frameCount,
+        keypoints: (result['keypoints'] as num?)?.toInt() ?? 0,
+        processingSeconds: seconds,
+        createdAt: now,
+        mode: _mode,
+        imageUrl: result['image_url'] as String?,
+        localPath: result['local_path'] as String?,
+      );
+
+      _lastResult = result;
+      _lastProject = project;
+
+      await _addProject?.call(project);
+      await _saveHistory?.call({
+        ...result,
+        'timestamp': now.toIso8601String(),
+        'title': project.title,
+        'mode': _mode.name,
+        'resolution': _resolution.name,
+      });
+
+      _progress = 1.0;
+      _isProcessing = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      _isProcessing = false;
+      _progress = 0.0;
+      notifyListeners();
+      return false;
+    }
   }
 
-  /// Calls the real backend stitching endpoint through [StitchImagesUseCase].
+  /// Calls the real backend stitching endpoint with explicit paths.
   Future<Map<String, dynamic>?> stitchFiles({
-    required String image1Path,
-    required String image2Path,
+    required List<String> imagePaths,
+    String mode = 'homography',
+    String resolution = 'original',
   }) async {
     final useCase = _stitchImages;
     if (useCase == null) return null;
@@ -93,8 +226,9 @@ class StudioViewModel extends ChangeNotifier {
 
     try {
       final result = await useCase(
-        image1Path: image1Path,
-        image2Path: image2Path,
+        imagePaths: imagePaths,
+        mode: mode,
+        resolution: resolution,
       );
       _progress = 1.0;
       _isProcessing = false;

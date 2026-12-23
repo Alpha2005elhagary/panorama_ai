@@ -63,6 +63,30 @@ class SignUpWithEmailUseCase {
       );
 }
 
+class RequestPasswordResetUseCase {
+  final AuthRepository _repository;
+  const RequestPasswordResetUseCase(this._repository);
+
+  Future<void> call({required String email, required String url}) =>
+      _repository.requestPasswordReset(email: email, url: url);
+}
+
+class ResetPasswordUseCase {
+  final AuthRepository _repository;
+  const ResetPasswordUseCase(this._repository);
+
+  Future<void> call({
+    required String userId,
+    required String secret,
+    required String password,
+  }) =>
+      _repository.resetPassword(
+        userId: userId,
+        secret: secret,
+        password: password,
+      );
+}
+
 class SignOutUseCase {
   final AuthRepository _repository;
   const SignOutUseCase(this._repository);

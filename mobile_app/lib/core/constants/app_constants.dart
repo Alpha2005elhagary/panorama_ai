@@ -2,8 +2,18 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'PANORAMA AI';
-  static const String stitchBaseUrl = 'http://10.0.2.2:8000';
-  static const Duration apiTimeout = Duration(seconds: 30);
+  static const Duration apiTimeout = Duration(seconds: 120);
+
+  /// Public cloud backend URL (deployed 24/7). Can be overridden at build
+  /// time with `--dart-define=STITCH_API_URL=...` or from Settings at runtime.
+  static const String cloudStitchBaseUrl = String.fromEnvironment(
+    'STITCH_API_URL',
+    defaultValue: 'https://panorama-ai-api-alpha2005.onrender.com',
+  );
+
+  /// Default stitching backend URL.
+  /// Uses the hosted cloud API so the app works without a local computer.
+  static String defaultStitchBaseUrl() => cloudStitchBaseUrl;
 
   // Appwrite Configuration (no OAuth client secrets in the app)
   static const String appwriteEndpoint = 'https://fra.cloud.appwrite.io/v1';
@@ -14,4 +24,6 @@ class AppConstants {
       '$appwriteCallbackScheme://auth/success';
   static const String appwriteOAuthFailureUrl =
       '$appwriteCallbackScheme://auth/failure';
+  static const String appwriteRecoveryUrl =
+      '$appwriteCallbackScheme://auth/recovery';
 }

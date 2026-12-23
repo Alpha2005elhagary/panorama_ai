@@ -21,19 +21,26 @@ class AppwriteAuthDataSource {
 
   Future<models.User> getCurrentUser() => _account.get();
 
-  /// Step 1: OAuth2 token flow only (`createOAuth2Token`).
+  /// Step 1: build the Appwrite OAuth2 token URL for Google.
+  ///
+  /// We build the URL directly (instead of calling the SDK's
+  /// `createOAuth2Token`, which also opens an internal web session) so the app
+  /// controls the browser launch and receives the callback in Dart.
   Future<String> createGoogleOAuth2Token({
     required String successUrl,
     required String failureUrl,
   }) async {
-    return await _account.createOAuth2Token(
-      provider: OAuthProvider.google,
-      success: successUrl,
-      failure: failureUrl,
+    final base = Uri.parse(
+      '${AppConstants.appwriteEndpoint}/account/tokens/oauth2/${OAuthProvider.google.value}',
     );
+    return base.replace(queryParameters: {
+      'project': AppConstants.appwriteProjectId,
+      'success': successUrl,
+      'failure': failureUrl,
+    }).toString();
   }
 
-  /// Step 2: create session from redirect `tokenId` + `secret`.
+  /// Step 2: create session from redirect `tokenId`/`userId` + `secret`.
   Future<models.Session> createSession({
     required String tokenId,
     required String secret,
@@ -64,6 +71,27 @@ class AppwriteAuthDataSource {
       email: email,
       password: password,
       name: name,
+    );
+  }
+
+  /// Sends the password recovery email with a deep link back to the app.
+  Future<models.Token> createRecovery({
+    required String email,
+    required String url,
+  }) {
+    return _account.createRecovery(email: email, url: url);
+  }
+
+  /// Completes password recovery with `userId` + `secret` from the email link.
+  Future<models.Token> updateRecovery({
+    required String userId,
+    required String secret,
+    required String password,
+  }) {
+    return _account.updateRecovery(
+      userId: userId,
+      secret: secret,
+      password: password,
     );
   }
 

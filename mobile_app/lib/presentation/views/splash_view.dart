@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../viewmodels/auth_viewmodel.dart';
+import '../../di/service_locator.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -26,7 +29,17 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     );
 
     Future.delayed(const Duration(milliseconds: 2500), () {
-      if (mounted) context.go('/onboarding');
+      if (!mounted) return;
+      final auth = context.read<AuthViewModel>();
+      final seenOnboarding =
+          ServiceLocator.localStorage.getOnboardingSeen();
+      if (auth.isAuthenticated) {
+        context.go('/home');
+      } else if (seenOnboarding) {
+        context.go('/login');
+      } else {
+        context.go('/onboarding');
+      }
     });
   }
 
@@ -41,16 +54,13 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              // Center Emblem & Title
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
                     // Emblem with animated rings
                     AnimatedBuilder(
                       animation: _pulseAnimation,
@@ -125,71 +135,71 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                         );
                       },
                     ),
-                    const SizedBox(height: 24),
-                    // Title - PANORAMA AI
-                    Text(
-                      'PANORAMA AI',
-                      style: Theme.of(context).textTheme.displayMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    // Subtitle
-                    Text(
-                      'Seamless Vision. Infinite Horizons.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 24),
+                // Title - PANORAMA AI
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'PANORAMA AI',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displayMedium,
+                  ),
                 ),
-              ),
-              // Bottom Status & Route
-              Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainer,
-                      borderRadius: BorderRadius.circular(9999),
-                      border: Border.all(color: AppColors.outlineVariant),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.cyanNeon,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Initializing Vision Engine...',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontFamily: 'JetBrains Mono',
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                const SizedBox(height: 8),
+                // Subtitle
+                Text(
+                  'Seamless Vision. Infinite Horizons.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                    letterSpacing: 0.3,
                   ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.primary.withValues(alpha: 0.8),
+                ),
+                const SizedBox(height: 48),
+                // Loading status
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(9999),
+                    border: Border.all(color: AppColors.outlineVariant),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: AppColors.cyanNeon,
+                          shape: BoxShape.circle,
+                        ),
                       ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Initializing Vision Engine...',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontFamily: 'JetBrains Mono',
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primary.withValues(alpha: 0.8),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 24),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -74,6 +74,27 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> requestPasswordReset({
+    required String email,
+    required String url,
+  }) async {
+    await _dataSource.createRecovery(email: email, url: url);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String userId,
+    required String secret,
+    required String password,
+  }) async {
+    await _dataSource.updateRecovery(
+      userId: userId,
+      secret: secret,
+      password: password,
+    );
+  }
+
+  @override
   Future<void> signOut() => _dataSource.deleteCurrentSession();
 
   AppUser _mapUser(models.User user, {String? provider}) {

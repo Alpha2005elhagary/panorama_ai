@@ -10,6 +10,7 @@ enum GalleryFilter { all, favorites, recent }
 /// ViewModel managing gallery projects via Domain UseCases.
 class GalleryViewModel extends ChangeNotifier {
   final GetProjectsUseCase _getProjects;
+  final AddProjectUseCase _addProjectUseCase;
   final DeleteProjectUseCase _deleteProjectUseCase;
   final ToggleFavoriteProjectUseCase _toggleFavoriteUseCase;
 
@@ -19,9 +20,11 @@ class GalleryViewModel extends ChangeNotifier {
 
   GalleryViewModel({
     required GetProjectsUseCase getProjects,
+    required AddProjectUseCase addProjectUseCase,
     required DeleteProjectUseCase deleteProjectUseCase,
     required ToggleFavoriteProjectUseCase toggleFavoriteUseCase,
   })  : _getProjects = getProjects,
+        _addProjectUseCase = addProjectUseCase,
         _deleteProjectUseCase = deleteProjectUseCase,
         _toggleFavoriteUseCase = toggleFavoriteUseCase {
     unawaited(loadProjects());
@@ -29,6 +32,7 @@ class GalleryViewModel extends ChangeNotifier {
 
   GalleryFilter get filter => _filter;
   String get query => _query;
+  List<PanoramaProject> get projects => List.unmodifiable(_projects);
 
   List<PanoramaProject> get filteredProjects {
     return _projects.where((p) {
@@ -38,10 +42,21 @@ class GalleryViewModel extends ChangeNotifier {
         GalleryFilter.recent =>
           DateTime.now().difference(p.createdAt).inDays <= 2,
       };
-      final matchesQuery =
-          _query.isEmpty || p.title.toLowerCase().contains(_query.toLowerCase());
+      final q = _query.toLowerCase();
+      final matchesQuery = q.isEmpty ||
+          p.title.toLowerCase().contains(q) ||
+          p.modeLabel.toLowerCase().contains(q) ||
+          p.resolutionLabel.toLowerCase().contains(q) ||
+          p.dimensions.toLowerCase().contains(q);
       return matchesFilter && matchesQuery;
     }).toList();
+  }
+
+  PanoramaProject? projectById(String id) {
+    for (final p in _projects) {
+      if (p.id == id) return p;
+    }
+    return null;
   }
 
   Future<void> loadProjects() async {
@@ -56,6 +71,12 @@ class GalleryViewModel extends ChangeNotifier {
 
   void setQuery(String query) {
     _query = query;
+    notifyListeners();
+  }
+
+  Future<void> saveProject(PanoramaProject project) async {
+    await _addProjectUseCase(project);
+    _projects = await _getProjects();
     notifyListeners();
   }
 

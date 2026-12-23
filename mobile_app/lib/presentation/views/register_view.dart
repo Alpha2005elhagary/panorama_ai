@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../viewmodels/viewmodels.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/google_icon.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -31,6 +33,7 @@ class _RegisterViewState extends State<RegisterView> {
 
   @override
   Widget build(BuildContext context) {
+    final authVM = context.watch<AuthViewModel>();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -228,6 +231,114 @@ class _RegisterViewState extends State<RegisterView> {
                       ),
                     ),
                   ).animate().fadeIn(delay: 800.ms).scale(),
+                  const SizedBox(height: 24),
+                  // Divider
+                  Row(
+                    children: [
+                      const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'or sign up with',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                        ),
+                      ),
+                      const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                    ],
+                  ).animate().fadeIn(delay: 850.ms),
+                  const SizedBox(height: 20),
+                  // Google sign up (Appwrite OAuth2 token flow)
+                  SizedBox(
+                    width: double.infinity,
+                    child: GlassCard(
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      borderRadius: 16,
+                      child: InkWell(
+                        onTap: authVM.isAuthorizing
+                            ? null
+                            : () async {
+                                final success =
+                                    await authVM.signInWithGoogle();
+                                if (!mounted) return;
+                                if (success) {
+                                  context.go('/home');
+                                } else if (authVM.errorMessage != null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(authVM.errorMessage!),
+                                      backgroundColor: AppColors.error,
+                                    ),
+                                  );
+                                }
+                              },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (authVM.isAuthorizing)
+                                const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.textPrimary),
+                                  ),
+                                )
+                              else
+                                const GoogleIcon(size: 20),
+                              const SizedBox(width: 10),
+                              Text(
+                                authVM.isAuthorizing
+                                    ? 'Signing up with Google...'
+                                    : 'Sign up with Google',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(color: AppColors.textPrimary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ).animate().fadeIn(delay: 900.ms),
+                  const SizedBox(height: 12),
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    borderRadius: 16,
+                    child: InkWell(
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Sign up with Apple is not available yet.'),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.phone_iphone, color: AppColors.textPrimary, size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Apple',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelLarge
+                                  ?.copyWith(color: AppColors.textPrimary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ).animate().fadeIn(delay: 950.ms),
                 ],
               ),
               const SizedBox(height: 40),

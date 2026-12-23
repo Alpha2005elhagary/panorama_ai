@@ -1,76 +1,107 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
 import '../../core/network/api_client.dart';
-import '../../core/storage/local_storage_service.dart';
+import '../../core/storage/local_database.dart';
 import '../../domain/repositories/panorama_repository.dart';
-import '../mock/mock_panorama_repository.dart';
 import '../models/panorama_project.dart';
 
-/// Concrete [PanoramaRepository] backed by [ApiClient] and [LocalStorageService].
+/// Concrete [PanoramaRepository] backed by [ApiClient] and [LocalDatabase].
 class PanoramaRepositoryImpl implements PanoramaRepository {
   final ApiClient apiClient;
-  final LocalStorageService localStorage;
-  final List<PanoramaProject> _projects;
+  final LocalDatabase database;
 
   PanoramaRepositoryImpl({
     required this.apiClient,
-    required this.localStorage,
-    List<PanoramaProject>? seedProjects,
-  }) : _projects = List<PanoramaProject>.from(
-          seedProjects ?? MockPanoramaRepository.sampleProjects(),
-        );
+    required this.database,
+  });
 
   @override
   Future<List<PanoramaProject>> getProjects() async {
-    return List<PanoramaProject>.unmodifiable(_projects);
+    return List<PanoramaProject>.unmodifiable(await database.getProjects());
+  }
+
+  @override
+  Future<void> addProject(PanoramaProject project) async {
+    await database.insertProject(project);
   }
 
   @override
   Future<void> deleteProject(String id) async {
-    _projects.removeWhere((p) => p.id == id);
+    final projects = await database.getProjects();
+    for (final project in projects) {
+      if (project.id == id && project.localPath != null) {
+        try {
+          final file = File(project.localPath!);
+          if (await file.exists()) await file.delete();
+        } catch (_) {
+          // Ignore local file cleanup errors.
+        }
+      }
+    }
+    await database.deleteProject(id);
   }
 
   @override
   Future<void> toggleFavorite(String id) async {
-    final index = _projects.indexWhere((p) => p.id == id);
-    if (index == -1) return;
-    final p = _projects[index];
-    _projects[index] = PanoramaProject(
-      id: p.id,
-      title: p.title,
-      resolutionLabel: p.resolutionLabel,
-      dimensions: p.dimensions,
-      frameCount: p.frameCount,
-      keypoints: p.keypoints,
-      processingSeconds: p.processingSeconds,
-      createdAt: p.createdAt,
-      isFavorite: !p.isFavorite,
-      mode: p.mode,
-    );
+    await database.toggleFavorite(id);
   }
 
   @override
   Future<Map<String, dynamic>> stitch({
-    required String image1Path,
-    required String image2Path,
+    required List<String> imagePaths,
+    String mode = 'homography',
+    String resolution = 'original',
   }) async {
-    final image1 = File(image1Path);
-    final image2 = File(image2Path);
-    return apiClient.postMultipart(image1: image1, image2: image2);
+    final images = imagePaths.map(File.new).toList();
+    final result = await apiClient.postMultipart(
+      images: images,
+      mode: mode,
+      resolution: resolution,
+    );
+
+    final resultPath = result['result_path'] as String?;
+    if (resultPath != null && resultPath.isNotEmpty) {
+      final imageUrl = apiClient.resolveUrl(resultPath);
+      result['image_url'] = imageUrl;
+      final localPath = await _downloadResult(
+        imageUrl,
+        result['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
+      );
+      if (localPath != null) result['local_path'] = localPath;
+    }
+    return result;
+  }
+
+  /// Downloads the stitched panorama to app storage so it stays available
+  /// offline and after server restarts/deploys.
+  Future<String?> _downloadResult(String imageUrl, String id) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final panoramaDir = Directory(p.join(dir.path, 'panoramas'));
+      if (!await panoramaDir.exists()) await panoramaDir.create(recursive: true);
+      final client = HttpClient();
+      try {
+        final request = await client.getUrl(Uri.parse(imageUrl));
+        final response = await request.close();
+        if (response.statusCode < 200 || response.statusCode >= 300) return null;
+        final file = File(p.join(panoramaDir.path, '$id.jpg'));
+        final sink = file.openWrite();
+        await response.pipe(sink);
+        await sink.close();
+        return file.path;
+      } finally {
+        client.close(force: true);
+      }
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
   Future<void> saveHistory(Map<String, dynamic> record) async {
-    final history = localStorage.getHistory();
-    history.add(record);
-    await localStorage.clearHistory();
-    // Persisted locally via SharedPreferences
-    await localStorage.saveLastPanorama(
-      path: (record['path'] as String?) ?? '',
-      timestamp:
-          (record['timestamp'] as String?) ?? DateTime.now().toIso8601String(),
-      image1Size: (record['image1_size'] as int?) ?? 0,
-      image2Size: (record['image2_size'] as int?) ?? 0,
-    );
+    await database.insertHistory(record);
   }
 }

@@ -1,10 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../viewmodels/viewmodels.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/panorama_bottom_nav.dart';
+import '../../core/widgets/project_image.dart';
+import '../../superwall_setup.dart';
+import '../../data/models/panorama_project.dart';
 
 class StitchStudioView extends StatefulWidget {
   const StitchStudioView({super.key});
@@ -14,9 +20,18 @@ class StitchStudioView extends StatefulWidget {
 }
 
 class _StitchStudioViewState extends State<StitchStudioView> {
-  bool _showConfig = true;
+  bool _showConfig = false;
   bool _showResultPreview = false;
-  bool _isProcessing = false;
+
+  void _showMessage(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? AppColors.error : AppColors.success,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,21 +43,25 @@ class _StitchStudioViewState extends State<StitchStudioView> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.onSurface, size: 20),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              color: AppColors.onSurface, size: 20),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
         ),
         title: Text(
           'Stitching Studio',
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-          ),
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.panorama_rounded, color: AppColors.onSurface, size: 24),
-            onPressed: () => setState(() => _showResultPreview = !_showResultPreview),
+            icon: const Icon(Icons.panorama_rounded,
+                color: AppColors.onSurface, size: 24),
+            onPressed: () =>
+                setState(() => _showResultPreview = !_showResultPreview),
             tooltip: 'Preview Result',
           ),
         ],
@@ -52,434 +71,596 @@ class _StitchStudioViewState extends State<StitchStudioView> {
           if (_showResultPreview) {
             return _buildResultPreview(stitchVM);
           }
-          
-          return Column(
-            children: [
-              // Multi-Image Selection Dock
-              Expanded(
-                child: Column(
+
+          final frames = stitchVM.selectedFrames;
+          final showAddCard = frames.length < 6;
+          final itemCount = frames.length + (showAddCard ? 1 : 0);
+
+          final gridRows = (itemCount / 2).ceil();
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 120),
+            child: Column(
+              children: [
+                // Multi-Image Selection Dock
+                Column(
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(20),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Input Frames (3)',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.onSurface,
+                          Expanded(
+                            child: Text(
+                              'Input Frames (${frames.length}/6)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.onSurface,
+                                  ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
-                            'Drag to reorder',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.onSurfaceVariant,
-                              fontFamily: 'JetBrains Mono',
-                            ),
+                            frames.length < 2 ? 'Add 2+ photos' : 'Add more',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                  fontFamily: 'JetBrains Mono',
+                                ),
                           ),
                         ],
                       ),
                     ),
-                    // 2x2 Grid with design assets
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: GridView.builder(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 4 / 3,
-                          ),
-                          itemCount: 4, // 3 frames + 1 add button
-                          itemBuilder: (context, index) {
-                            final frameAssets = [
-                              'assets/images/studio_frame_1.png',
-                              'assets/images/studio_frame_2.png',
-                              'assets/images/studio_frame_3.png',
-                            ];
-                            
-                            if (index == 3) {
-                              // Add Images Dashed Card
-                              return GestureDetector(
-                                onTap: () {},
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surfaceContainer.withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: AppColors.outlineVariant.withValues(alpha: 0.5),
-                                      width: 1,
-                                      style: BorderStyle.solid,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(Icons.photo_camera_rounded, color: AppColors.cyanNeon, size: 24),
-                                          const SizedBox(width: 4),
-                                          Icon(Icons.add_photo_alternate_rounded, color: AppColors.cyanNeon, size: 24),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        'Add Images',
-                                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                          color: AppColors.onSurface,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        'Camera or Gallery',
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: AppColors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: itemCount == 0
+                          ? _buildEmptyFrames(stitchVM)
+                          : SizedBox(
+                              height: gridRows * 152.0 + (gridRows - 1) * 12,
+                              child: GridView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: 12,
+                                  childAspectRatio: 4 / 3,
                                 ),
-                              );
-                            }
-                            
-                            // Frame cards with design assets
-                            return Stack(
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surfaceContainer,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.outlineVariant),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Expanded(
-                                        child: ClipRRect(
-                                          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                                          child: Stack(
-                                            children: [
-                                              Image.asset(
-                                                frameAssets[index],
-                                                width: double.infinity,
-                                                height: double.infinity,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (context, error, stack) => Container(
-                                                  color: Colors.grey[900],
-                                                  child: const Icon(Icons.image, color: Colors.grey),
-                                                ),
-                                              ),
-                                              // Frame number badge
-                                              Positioned(
-                                                top: 12,
-                                                left: 12,
-                                                child: Container(
-                                                  width: 24,
-                                                  height: 24,
-                                                  decoration: const BoxDecoration(
-                                                    color: AppColors.primary,
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                  child: Center(
-                                                    child: Text(
-                                                      '${index + 1}',
-                                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                                        color: AppColors.onPrimary,
-                                                        fontFamily: 'JetBrains Mono',
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              // Remove button
-                                              Positioned(
-                                                top: 12,
-                                                right: 12,
-                                                child: Container(
-                                                  width: 28,
-                                                  height: 28,
-                                                  decoration: BoxDecoration(
-                                                    color: AppColors.background.withValues(alpha: 0.8),
-                                                    shape: BoxShape.circle,
-                                                    border: Border.all(color: AppColors.outlineVariant),
-                                                  ),
-                                                  child: Icon(Icons.close_rounded, color: AppColors.onSurface, size: 16),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              'IMG_40${index + 1}',
-                                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                                fontFamily: 'JetBrains Mono',
-                                                color: AppColors.onSurface,
-                                              ),
-                                            ),
-                                            Icon(Icons.drag_indicator_rounded, color: AppColors.onSurface, size: 20),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
+                                itemCount: itemCount,
+                                itemBuilder: (context, index) {
+                                  if (index >= frames.length) {
+                                    return _buildAddCard(stitchVM);
+                                  }
+                                  return _buildFrameCard(
+                                      context, stitchVM, index, frames[index]);
+                                },
+                              ),
+                            ),
                     ),
                   ],
                 ),
-              ),
-              
-              // Configuration Section
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: GlassCard(
+
+                // Configuration Section
+                Padding(
                   padding: const EdgeInsets.all(20),
-                  borderRadius: 18,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Toggle Header
-                      GestureDetector(
-                        onTap: () => setState(() => _showConfig = !_showConfig),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(Icons.tune_rounded, color: AppColors.cyanNeon, size: 24),
-                                const SizedBox(width: 12),
-                                Text(
-                                  'Stitching Configuration',
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.onSurface,
-                                  ),
+                  child: GlassCard(
+                    padding: const EdgeInsets.all(20),
+                    borderRadius: 18,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: () =>
+                              setState(() => _showConfig = !_showConfig),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.tune_rounded,
+                                        color: AppColors.cyanNeon, size: 24),
+                                    const SizedBox(width: 12),
+                                    Flexible(
+                                      child: Text(
+                                        'Stitching Configuration',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.onSurface,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            Icon(
-                              _showConfig ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                              color: AppColors.onSurfaceVariant,
-                              size: 24,
-                            ),
-                          ],
-                        ),
-                      ),
-                      
-                      if (_showConfig) ...[
-                        const SizedBox(height: 20),
-                        // Mode Selector
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Projection Mode',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              ),
+                              Icon(
+                                _showConfig
+                                    ? Icons.expand_less_rounded
+                                    : Icons.expand_more_rounded,
                                 color: AppColors.onSurfaceVariant,
+                                size: 24,
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                _ModeChip(
-                                  label: 'Affine',
-                                  isSelected: false,
-                                  onTap: () {},
-                                ),
-                                _ModeChip(
-                                  label: 'Perspective (Homography)',
-                                  isSelected: true,
-                                  onTap: () {},
-                                ),
-                                _ModeChip(
-                                  label: 'OpenCV Scans',
-                                  isSelected: false,
-                                  onTap: () {},
-                                ),
-                                _ModeChip(
-                                  label: 'Planar',
-                                  isSelected: false,
-                                  onTap: () {},
-                                ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        
-                        const SizedBox(height: 24),
-                        
-                        // Resolution Selector
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Output Resolution',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                        if (_showConfig) ...[
+                          const SizedBox(height: 20),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Projection Mode',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                _ModeChip(
-                                  label: 'Original',
-                                  isSelected: true,
-                                  onTap: () {},
-                                ),
-                                _ModeChip(
-                                  label: 'Balanced (1080p)',
-                                  isSelected: false,
-                                  onTap: () {},
-                                ),
-                                _ModeChip(
-                                  label: 'Fast Preview',
-                                  isSelected: false,
-                                  onTap: () {},
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              
-              // Primary Action Button
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.25),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                      onPressed: _isProcessing ? null : () async {
-                        setState(() => _isProcessing = true);
-                        await Future.delayed(const Duration(seconds: 2));
-                        if (mounted) {
-                          setState(() {
-                            _isProcessing = false;
-                            _showResultPreview = true;
-                          });
-                        }
-                      },
-                      child: _isProcessing
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.auto_awesome_rounded, color: AppColors.onPrimary, size: 24),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Stitch Images Now',
-                                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: AppColors.onPrimary,
-                                    fontWeight: FontWeight.bold,
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _ModeChip(
+                                    label: 'Affine',
+                                    isSelected:
+                                        stitchVM.mode == StitchMode.affine,
+                                    onTap: () =>
+                                        stitchVM.setMode(StitchMode.affine),
                                   ),
-                                ),
-                              ],
-                            ),
+                                  _ModeChip(
+                                    label: 'Perspective (Homography)',
+                                    isSelected:
+                                        stitchVM.mode == StitchMode.homography,
+                                    onTap: () =>
+                                        stitchVM.setMode(StitchMode.homography),
+                                  ),
+                                  _ModeChip(
+                                    label: 'OpenCV Scans',
+                                    isSelected:
+                                        stitchVM.mode == StitchMode.openCvScans,
+                                    onTap: () => stitchVM
+                                        .setMode(StitchMode.openCvScans),
+                                  ),
+                                  _ModeChip(
+                                    label: 'Planar',
+                                    isSelected:
+                                        stitchVM.mode == StitchMode.planar,
+                                    onTap: () =>
+                                        stitchVM.setMode(StitchMode.planar),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Output Resolution',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
+                              ),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _ModeChip(
+                                    label: 'Original',
+                                    isSelected: stitchVM.resolution ==
+                                        StitchResolution.original,
+                                    onTap: () => stitchVM.setResolution(
+                                        StitchResolution.original),
+                                  ),
+                                  _ModeChip(
+                                    label: 'Balanced (1080p)',
+                                    isSelected: stitchVM.resolution ==
+                                        StitchResolution.balanced1080p,
+                                    onTap: () => stitchVM.setResolution(
+                                        StitchResolution.balanced1080p),
+                                  ),
+                                  _ModeChip(
+                                    label: 'Fast Preview',
+                                    isSelected: stitchVM.resolution ==
+                                        StitchResolution.fastPreview,
+                                    onTap: () => stitchVM.setResolution(
+                                        StitchResolution.fastPreview),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
+
+                // Primary Action Button
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
+                        ),
+                        onPressed: stitchVM.isProcessing ||
+                                stitchVM.selectedFrames.length < 2
+                            ? null
+                            : () async {
+                                final ok = await stitchVM.startStitching();
+                                if (!context.mounted) return;
+                                if (ok) {
+                                  setState(() => _showResultPreview = true);
+                                } else {
+                                  _showMessage(
+                                    stitchVM.errorMessage ??
+                                        'Stitching failed.',
+                                    isError: true,
+                                  );
+                                }
+                              },
+                        child: stitchVM.isProcessing
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                      AppColors.onPrimary),
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.auto_awesome_rounded,
+                                      color: AppColors.onPrimary, size: 24),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      stitchVM.selectedFrames.length < 2
+                                          ? 'Add at least 2 frames'
+                                          : 'Stitch ${stitchVM.selectedFrames.length} Frames Now',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge
+                                          ?.copyWith(
+                                            color: AppColors.onPrimary,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
     );
   }
 
+  Widget _buildEmptyFrames(StudioViewModel stitchVM) {
+    return Center(
+      child: GestureDetector(
+        onTap: () async {
+          final added = await stitchVM.pickImages();
+          if (!mounted) return;
+          if (!added && stitchVM.errorMessage != null) {
+            _showMessage(stitchVM.errorMessage!, isError: true);
+          }
+        },
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainer.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.outlineVariant),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add_photo_alternate_rounded,
+                  color: AppColors.cyanNeon, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                'Add overlapping frames',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: AppColors.onSurface),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Pick 2 photos from your device to stitch into a panorama.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: AppColors.onSurfaceVariant),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Choose Images',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(color: AppColors.cyanNeon),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddCard(StudioViewModel stitchVM) {
+    return GestureDetector(
+      onTap: () async {
+        final added = await stitchVM.pickImages();
+        if (!mounted) return;
+        if (!added && stitchVM.errorMessage != null) {
+          _showMessage(stitchVM.errorMessage!, isError: true);
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainer.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.outlineVariant.withValues(alpha: 0.5),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(Icons.photo_camera_rounded,
+                    color: AppColors.cyanNeon, size: 24),
+                SizedBox(width: 4),
+                Icon(Icons.add_photo_alternate_rounded,
+                    color: AppColors.cyanNeon, size: 24),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Add Images',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(color: AppColors.onSurface),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Camera or Gallery',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppColors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFrameCard(
+      BuildContext context, StudioViewModel stitchVM, int index, String path) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.file(
+                    File(path),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => Container(
+                      color: AppColors.surfaceContainerHigh,
+                      child: const Icon(Icons.broken_image_rounded,
+                          color: AppColors.textMuted),
+                    ),
+                  ),
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${index + 1}',
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: AppColors.onPrimary,
+                                    fontFamily: 'JetBrains Mono',
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: GestureDetector(
+                      onTap: () => stitchVM.removeFrame(index),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AppColors.background.withValues(alpha: 0.8),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.outlineVariant),
+                        ),
+                        child: const Icon(Icons.close_rounded,
+                            color: AppColors.onSurface, size: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    stitchVM.frameName(index),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontFamily: 'JetBrains Mono',
+                          color: AppColors.onSurface,
+                        ),
+                  ),
+                ),
+                const Icon(Icons.drag_indicator_rounded,
+                    color: AppColors.onSurface, size: 20),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _shareResult(StudioViewModel stitchVM) async {
+    final project = stitchVM.lastProject;
+    if (project == null) {
+      _showMessage('Stitch frames first to share a result.', isError: true);
+      return;
+    }
+    try {
+      await sharePanoramaProject(project);
+    } catch (_) {
+      _showMessage('Sharing is not available on this device.', isError: true);
+    }
+  }
+
   Widget _buildResultPreview(StudioViewModel stitchVM) {
+    final project = stitchVM.lastProject;
+    final result = stitchVM.lastResult;
+    final keypoints = project?.keypoints ?? 0;
+    final seconds = project?.processingSeconds ?? 0;
+    final frames = project?.frameCount ?? stitchVM.selectedFrames.length;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () => setState(() => _showResultPreview = false),
-                child: Row(
-                  children: [
-                    const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.onSurfaceVariant, size: 20),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Back to Frames',
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => _showResultPreview = false),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.arrow_back_ios_new_rounded,
+                          color: AppColors.onSurfaceVariant, size: 20),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'Back to Frames',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(9999),
-                  border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                  border: Border.all(
+                      color: AppColors.success.withValues(alpha: 0.3)),
                 ),
                 child: Text(
-                  '1.74s • 2,480 pts',
+                  project != null
+                      ? '${seconds.toStringAsFixed(2)}s • ${_formatKeypoints(keypoints)} pts'
+                      : 'Preview',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontFamily: 'JetBrains Mono',
-                    color: AppColors.success,
-                    fontWeight: FontWeight.w600,
-                  ),
+                        fontFamily: 'JetBrains Mono',
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
               ),
             ],
           ),
-          
           const SizedBox(height: 24),
-          
-          // Interactive Panoramic Viewer
           Container(
             height: 256,
             decoration: BoxDecoration(
@@ -496,39 +677,35 @@ class _StitchStudioViewState extends State<StitchStudioView> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'assets/images/studio_result_preview.png',
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => Container(
-                      color: AppColors.surfaceContainer,
-                      child: Center(
-                        child: Icon(
-                          Icons.panorama_photosphere_rounded,
-                          size: 64,
-                          color: AppColors.primary.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
+                  Transform.scale(
+                    scale: stitchVM.zoom.toDouble(),
+                    child: project != null
+                        ? ProjectImageView(
+                            project: project,
+                            fit: BoxFit.cover,
+                            fallback: () => _previewFallback(),
+                          )
+                        : _previewFallback(),
                   ),
                   Positioned(
                     top: 12,
                     left: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: AppColors.background.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(9999),
                         border: Border.all(color: AppColors.outlineVariant),
                       ),
                       child: Text(
-                        '7680 × 2160 px',
+                        project?.dimensions ?? 'Stitched preview',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontFamily: 'JetBrains Mono',
-                          color: AppColors.cyanNeon,
-                        ),
+                              fontFamily: 'JetBrains Mono',
+                              color: AppColors.cyanNeon,
+                            ),
                       ),
                     ),
                   ),
@@ -538,14 +715,12 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     child: Row(
                       children: [
                         _ZoomButton(
-                          icon: Icons.zoom_out_rounded,
-                          onTap: () {},
-                        ),
+                            icon: Icons.zoom_out_rounded,
+                            onTap: stitchVM.zoomOut),
                         const SizedBox(width: 4),
                         _ZoomButton(
-                          icon: Icons.zoom_in_rounded,
-                          onTap: () {},
-                        ),
+                            icon: Icons.zoom_in_rounded,
+                            onTap: stitchVM.zoomIn),
                       ],
                     ),
                   ),
@@ -553,10 +728,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ),
             ),
           ),
-          
           const SizedBox(height: 24),
-          
-          // Telemetry Details Card
           GlassCard(
             padding: const EdgeInsets.all(20),
             borderRadius: 16,
@@ -567,14 +739,14 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     Expanded(
                       child: _TelemetryItem(
                         label: 'Keypoints Matched',
-                        value: '2,480 ORB pts',
+                        value: '${_formatKeypoints(keypoints)} ORB pts',
                         valueColor: AppColors.cyanNeon,
                       ),
                     ),
                     Expanded(
                       child: _TelemetryItem(
                         label: 'Processing Time',
-                        value: '1.74s',
+                        value: '${seconds.toStringAsFixed(2)}s',
                         valueColor: AppColors.success,
                       ),
                     ),
@@ -586,14 +758,14 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     Expanded(
                       child: _TelemetryItem(
                         label: 'Projection',
-                        value: 'Homography',
+                        value: project?.modeLabel ?? stitchVM.mode.name,
                         valueColor: AppColors.onSurface,
                       ),
                     ),
                     Expanded(
                       child: _TelemetryItem(
                         label: 'Source Frames',
-                        value: '3 frames',
+                        value: '$frames frames',
                         valueColor: AppColors.onSurface,
                       ),
                     ),
@@ -602,10 +774,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ],
             ),
           ),
-          
           const SizedBox(height: 24),
-          
-          // Bottom Action Bar
           SizedBox(
             width: double.infinity,
             height: 56,
@@ -625,29 +794,40 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
                 ),
-                onPressed: () {},
+                onPressed: () async {
+                  if (project == null) {
+                    _showMessage('Stitch frames first to save a panorama.',
+                        isError: true);
+                    return;
+                  }
+                  await context.read<GalleryViewModel>().saveProject(project);
+                  recordProjectSavedEvent();
+                  if (!mounted) return;
+                  _showMessage('Panorama saved to your gallery.');
+                  context.go('/gallery');
+                },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.download_rounded, color: AppColors.onPrimary, size: 24),
+                    const Icon(Icons.download_rounded,
+                        color: AppColors.onPrimary, size: 24),
                     const SizedBox(width: 8),
                     Text(
                       'Save to Local Gallery',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.onPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                            color: AppColors.onPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          
           const SizedBox(height: 12),
-          
           Row(
             children: [
               Expanded(
@@ -655,20 +835,24 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   borderRadius: 16,
                   child: InkWell(
-                    onTap: () {},
+                    onTap: () => _shareResult(stitchVM),
                     borderRadius: BorderRadius.circular(16),
                     child: Center(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.share_rounded, color: AppColors.onSurface, size: 22),
+                          const Icon(Icons.share_rounded,
+                              color: AppColors.onSurface, size: 22),
                           const SizedBox(width: 8),
                           Text(
                             'Share',
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: AppColors.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: AppColors.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                         ],
                       ),
@@ -682,20 +866,30 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   borderRadius: 16,
                   child: InkWell(
-                    onTap: () {},
+                    onTap: () {
+                      if (project != null) {
+                        context.push('/result/${project.id}', extra: project);
+                      } else if (result == null) {
+                        _showMessage('Stitch two images first.', isError: true);
+                      }
+                    },
                     borderRadius: BorderRadius.circular(16),
                     child: Center(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.info_outline_rounded, color: AppColors.onSurface, size: 22),
+                          const Icon(Icons.info_outline_rounded,
+                              color: AppColors.onSurface, size: 22),
                           const SizedBox(width: 8),
                           Text(
                             'View Details',
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: AppColors.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: AppColors.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                         ],
                       ),
@@ -708,6 +902,28 @@ class _StitchStudioViewState extends State<StitchStudioView> {
         ],
       ),
     );
+  }
+
+  Widget _previewFallback() {
+    return Image.asset(
+      'assets/images/studio_result_preview.png',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stack) => Container(
+        color: AppColors.surfaceContainer,
+        child: Center(
+          child: Icon(
+            Icons.panorama_photosphere_rounded,
+            size: 64,
+            color: AppColors.primary.withValues(alpha: 0.5),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatKeypoints(int value) {
+    if (value >= 1000) return '${(value / 1000).toStringAsFixed(1)}k';
+    return value.toString();
   }
 }
 
@@ -730,7 +946,9 @@ class _ModeChip extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.2) : AppColors.surfaceContainerHigh,
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.2)
+              : AppColors.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(9999),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.outlineVariant,
@@ -739,9 +957,10 @@ class _ModeChip extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          ),
+                color:
+                    isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
         ),
       ),
     );
@@ -767,17 +986,17 @@ class _TelemetryItem extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
-          ),
+                color: AppColors.onSurfaceVariant,
+              ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontFamily: 'JetBrains Mono',
-            color: valueColor,
-            fontWeight: FontWeight.w600,
-          ),
+                fontFamily: 'JetBrains Mono',
+                color: valueColor,
+                fontWeight: FontWeight.w600,
+              ),
         ),
       ],
     );

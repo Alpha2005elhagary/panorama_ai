@@ -1,18 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/project_image.dart';
+import '../../data/models/panorama_project.dart';
+import '../../superwall_setup.dart';
+import '../viewmodels/viewmodels.dart';
 
 class StitchResultDetailsView extends StatefulWidget {
   final String projectId;
+  final PanoramaProject? project;
 
-  const StitchResultDetailsView({super.key, required this.projectId});
+  const StitchResultDetailsView({
+    super.key,
+    required this.projectId,
+    this.project,
+  });
 
   @override
   State<StitchResultDetailsView> createState() => _StitchResultDetailsViewState();
 }
 
-class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with SingleTickerProviderStateMixin {
+class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   double _zoom = 1.0;
@@ -48,8 +61,74 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
     });
   }
 
+  void _showSnack(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? AppColors.error : AppColors.success,
+      ),
+    );
+  }
+
+  Future<void> _share(PanoramaProject? project) async {
+    if (project == null) {
+      _showSnack('Nothing to share for this result.', isError: true);
+      return;
+    }
+    try {
+      await sharePanoramaProject(project);
+    } catch (_) {
+      _showSnack('Sharing is not available on this device.', isError: true);
+    }
+  }
+
+  void _showDetails(PanoramaProject? project) {
+    if (project == null) {
+      _showSnack('No details available for this result.', isError: true);
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surfaceContainerHigh,
+        title: const Text('Panorama Details'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Title: ${project.title}'),
+              Text('Resolution: ${project.dimensions} (${project.resolutionLabel})'),
+              Text('Mode: ${project.modeLabel}'),
+              Text('Frames: ${project.frameCount}'),
+              Text('Keypoints: ${project.keypoints}'),
+              Text('Processing: ${project.processingSeconds.toStringAsFixed(2)}s'),
+              Text('Created: ${project.createdAt.toLocal()}'),
+              if (project.imageUrl != null) ...[
+                const SizedBox(height: 8),
+                SelectableText('URL: ${project.imageUrl}'),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final galleryVM = context.watch<GalleryViewModel>();
+    final project = widget.project ?? galleryVM.projectById(widget.projectId);
+    final imageUrl = project?.imageUrl;
+    final _ = imageUrl;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -62,7 +141,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => context.pop(),
+                    onTap: () => context.canPop() ? context.pop() : context.go('/gallery'),
                     child: Row(
                       children: [
                         const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.onSurfaceVariant, size: 20),
@@ -100,14 +179,13 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                 ],
               ),
             ),
-            
+
             // Main Viewer & Telemetry
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    // Interactive Panoramic Viewer
                     ScaleTransition(
                       scale: _scaleAnimation,
                       child: Container(
@@ -126,25 +204,17 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(20),
                           child: Stack(
+                            fit: StackFit.expand,
                             children: [
                               Transform.scale(
                                 scale: _zoom,
-                                child: Image.asset(
-                                  'assets/images/studio_result_preview.png',
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stack) => Container(
-                                    color: AppColors.surfaceContainer,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.panorama_photosphere_rounded,
-                                        size: 64,
-                                        color: AppColors.primary.withValues(alpha: 0.5),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                child: project != null
+                                    ? ProjectImageView(
+                                        project: project,
+                                        fit: BoxFit.cover,
+                                        fallback: () => const ProjectImageFallback(iconSize: 64),
+                                      )
+                                    : const ProjectImageFallback(iconSize: 64),
                               ),
                               Positioned(
                                 top: 12,
@@ -157,7 +227,9 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                                     border: Border.all(color: AppColors.outlineVariant),
                                   ),
                                   child: Text(
-                                    '7680 × 2160 px',
+                                    project != null
+                                        ? '${project.dimensions} px'
+                                        : '7680 × 2160 px',
                                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                       fontFamily: 'JetBrains Mono',
                                       color: AppColors.cyanNeon,
@@ -187,9 +259,9 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(height: 24),
-                    
+
                     // Telemetry Details Card
                     GlassCard(
                       padding: const EdgeInsets.all(20),
@@ -201,14 +273,18 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                               Expanded(
                                 child: _TelemetryItem(
                                   label: 'Keypoints Matched',
-                                  value: '2,480 ORB pts',
+                                  value: project != null
+                                      ? '${project.keypoints} ORB pts'
+                                      : '2,480 ORB pts',
                                   valueColor: AppColors.cyanNeon,
                                 ),
                               ),
                               Expanded(
                                 child: _TelemetryItem(
                                   label: 'Processing Time',
-                                  value: '1.74s',
+                                  value: project != null
+                                      ? '${project.processingSeconds.toStringAsFixed(2)}s'
+                                      : '1.74s',
                                   valueColor: AppColors.success,
                                 ),
                               ),
@@ -220,14 +296,16 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                               Expanded(
                                 child: _TelemetryItem(
                                   label: 'Projection',
-                                  value: 'Homography',
+                                  value: project?.modeLabel ?? 'Homography',
                                   valueColor: AppColors.onSurface,
                                 ),
                               ),
                               Expanded(
                                 child: _TelemetryItem(
                                   label: 'Source Frames',
-                                  value: '3 frames',
+                                  value: project != null
+                                      ? '${project.frameCount} frames'
+                                      : '3 frames',
                                   valueColor: AppColors.onSurface,
                                 ),
                               ),
@@ -240,7 +318,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                 ),
               ),
             ),
-            
+
             // Bottom Action Bar
             Padding(
               padding: const EdgeInsets.all(20),
@@ -267,7 +345,15 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        onPressed: () {},
+                        onPressed: () async {
+                          if (project != null) {
+                            await context.read<GalleryViewModel>().saveProject(project);
+                            unawaited(recordProjectSavedEvent());
+                            _showSnack('Saved to Local Gallery.');
+                          } else {
+                            _showSnack('Nothing to save for this sample result.', isError: true);
+                          }
+                        },
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -285,9 +371,9 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 12),
-                  
+
                   Row(
                     children: [
                       Expanded(
@@ -295,13 +381,13 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           borderRadius: 16,
                           child: InkWell(
-                            onTap: () {},
+                            onTap: () => _share(project),
                             borderRadius: BorderRadius.circular(16),
                             child: Center(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.share_rounded, color: AppColors.onSurface, size: 22),
+                                  const Icon(Icons.share_rounded, color: AppColors.onSurface, size: 22),
                                   const SizedBox(width: 8),
                                   Text(
                                     'Share',
@@ -322,13 +408,13 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           borderRadius: 16,
                           child: InkWell(
-                            onTap: () {},
+                            onTap: () => _showDetails(project),
                             borderRadius: BorderRadius.circular(16),
                             child: Center(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.info_outline_rounded, color: AppColors.onSurface, size: 22),
+                                  const Icon(Icons.info_outline_rounded, color: AppColors.onSurface, size: 22),
                                   const SizedBox(width: 8),
                                   Text(
                                     'View Details',
@@ -353,6 +439,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView> with 
       ),
     );
   }
+
 }
 
 class _TelemetryItem extends StatelessWidget {

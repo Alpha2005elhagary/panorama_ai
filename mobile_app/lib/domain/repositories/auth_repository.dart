@@ -31,6 +31,19 @@ abstract class AuthRepository {
     required String password,
   });
 
+  /// Sends a password recovery email with [url] as the reset link.
+  Future<void> requestPasswordReset({
+    required String email,
+    required String url,
+  });
+
+  /// Completes password recovery using `userId` + `secret` from the email link.
+  Future<void> resetPassword({
+    required String userId,
+    required String secret,
+    required String password,
+  });
+
   /// Deletes the current session.
   Future<void> signOut();
 }

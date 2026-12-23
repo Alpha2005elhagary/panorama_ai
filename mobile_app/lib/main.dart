@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:panorama_mobile_app/core/services/deep_link_handler.dart';
 import 'package:panorama_mobile_app/core/theme/app_colors.dart';
 import 'package:panorama_mobile_app/di/service_locator.dart';
+import 'package:panorama_mobile_app/superwall_setup.dart';
 import 'package:panorama_mobile_app/presentation/routes/app_router.dart';
 
 void main() async {
@@ -16,6 +17,9 @@ void main() async {
 
   // Start listening for Appwrite OAuth2 callback deep links
   await DeepLinkHandler.instance.init();
+
+  // Configure Superwall analytics (stays off without a public key)
+  configureSuperwall();
 
   final router = AppRouter.createRouter(ServiceLocator.authViewModel);
 

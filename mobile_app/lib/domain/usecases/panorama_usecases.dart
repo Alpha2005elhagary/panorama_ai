@@ -8,6 +8,13 @@ class GetProjectsUseCase {
   Future<List<PanoramaProject>> call() => _repository.getProjects();
 }
 
+class AddProjectUseCase {
+  final PanoramaRepository _repository;
+  const AddProjectUseCase(this._repository);
+
+  Future<void> call(PanoramaProject project) => _repository.addProject(project);
+}
+
 class DeleteProjectUseCase {
   final PanoramaRepository _repository;
   const DeleteProjectUseCase(this._repository);
@@ -27,8 +34,21 @@ class StitchImagesUseCase {
   const StitchImagesUseCase(this._repository);
 
   Future<Map<String, dynamic>> call({
-    required String image1Path,
-    required String image2Path,
+    required List<String> imagePaths,
+    String mode = 'homography',
+    String resolution = 'original',
   }) =>
-      _repository.stitch(image1Path: image1Path, image2Path: image2Path);
+      _repository.stitch(
+        imagePaths: imagePaths,
+        mode: mode,
+        resolution: resolution,
+      );
+}
+
+class SaveHistoryUseCase {
+  final PanoramaRepository _repository;
+  const SaveHistoryUseCase(this._repository);
+
+  Future<void> call(Map<String, dynamic> record) =>
+      _repository.saveHistory(record);
 }

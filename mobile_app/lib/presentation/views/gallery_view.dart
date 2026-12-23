@@ -4,13 +4,69 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/project_image.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/panorama_bottom_nav.dart';
 import '../../data/models/panorama_project.dart';
 import '../viewmodels/viewmodels.dart';
 
-class GalleryView extends StatelessWidget {
+class GalleryView extends StatefulWidget {
   const GalleryView({super.key});
+
+  @override
+  State<GalleryView> createState() => _GalleryViewState();
+}
+
+class _GalleryViewState extends State<GalleryView> {
+  final TextEditingController _searchCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    GalleryViewModel vm,
+    PanoramaProject project,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surfaceContainerHigh,
+        title: const Text('Delete panorama?'),
+        content: Text(
+          'Remove "${project.title}" from your gallery on this device?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await vm.deleteProject(project.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted ${project.title}'),
+        backgroundColor: AppColors.surfaceContainerHigh,
+        action: SnackBarAction(
+          label: 'UNDO',
+          textColor: AppColors.cyanNeon,
+          onPressed: () => vm.saveProject(project),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +93,10 @@ class GalleryView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${filtered.length} stitched outputs',
+                            galleryVM.query.isNotEmpty ||
+                                    galleryVM.filter != GalleryFilter.all
+                                ? '${filtered.length} of ${galleryVM.projects.length} stitched outputs'
+                                : '${filtered.length} stitched outputs',
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
                                       color: AppColors.textSecondary,
@@ -56,23 +115,27 @@ class GalleryView extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+                      IconButton(
+                        tooltip: 'Refresh gallery',
+                        onPressed: () async {
+                          await galleryVM.loadProjects();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Gallery refreshed'),
+                              backgroundColor: AppColors.success,
+                            ),
+                          );
+                        },
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.surfaceContainer,
+                          side: BorderSide(color: AppColors.outlineVariant),
+                          shape: const CircleBorder(),
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceContainer,
-                          borderRadius: BorderRadius.circular(9999),
-                          border: Border.all(color: AppColors.outlineVariant),
-                        ),
-                        child: Text(
-                          '1.4 GB',
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    fontFamily: 'JetBrains Mono',
-                                    color: AppColors.cyanNeon,
-                                  ),
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          size: 20,
+                          color: AppColors.cyanNeon,
                         ),
                       ),
                     ],
@@ -92,7 +155,11 @@ class GalleryView extends StatelessWidget {
                           border: Border.all(color: AppColors.outlineVariant),
                         ),
                         child: TextField(
-                          onChanged: galleryVM.setQuery,
+                          controller: _searchCtrl,
+                          onChanged: (value) {
+                            setState(() {});
+                            galleryVM.setQuery(value);
+                          },
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium
@@ -107,6 +174,21 @@ class GalleryView extends StatelessWidget {
                               Icons.search_rounded,
                               color: AppColors.textMuted,
                             ),
+                            suffixIcon: _searchCtrl.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Clear search',
+                                    onPressed: () {
+                                      _searchCtrl.clear();
+                                      setState(() {});
+                                      galleryVM.setQuery('');
+                                    },
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      color: AppColors.textMuted,
+                                      size: 20,
+                                    ),
+                                  ),
                             border: InputBorder.none,
                             contentPadding:
                                 const EdgeInsets.symmetric(vertical: 14),
@@ -225,40 +307,67 @@ class GalleryView extends StatelessWidget {
                   )
                 else
                   Expanded(
-                    child: GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 14,
-                        mainAxisSpacing: 14,
-                        childAspectRatio: 0.86,
-                      ),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final project = filtered[index];
-                        const galleryAssets = [
-                          'assets/images/gallery_1.png',
-                          'assets/images/gallery_2.png',
-                          'assets/images/gallery_3.png',
-                          'assets/images/gallery_4.png',
-                        ];
-                        final assetPath =
-                            galleryAssets[index % galleryAssets.length];
+                    child: RefreshIndicator(
+                      color: AppColors.primary,
+                      backgroundColor: AppColors.surfaceContainerHigh,
+                      onRefresh: () => galleryVM.loadProjects(),
+                      child: GridView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.86,
+                        ),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final project = filtered[index];
 
-                        return _GalleryProjectCard(
-                          project: project,
-                          imagePath: assetPath,
-                          onTap: () => context.push('/result/${project.id}'),
-                          onDelete: () => galleryVM.deleteProject(project.id),
-                          onFavorite: () =>
-                              galleryVM.toggleFavorite(project.id),
-                          onShare: () {},
-                        )
-                            .animate()
-                            .fadeIn(delay: (index * 80).ms)
-                            .slideY(begin: 0.08, end: 0);
-                      },
+                          return _GalleryProjectCard(
+                            project: project,
+                            onTap: () => context.push('/result/${project.id}'),
+                            onDelete: () =>
+                                _confirmDelete(context, galleryVM, project),
+                            onFavorite: () async {
+                              final wasFavorite = project.isFavorite;
+                              await galleryVM.toggleFavorite(project.id);
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  duration: const Duration(seconds: 1),
+                                  content: Text(
+                                    wasFavorite
+                                        ? 'Removed from favorites'
+                                        : 'Added to favorites',
+                                  ),
+                                  backgroundColor:
+                                      AppColors.surfaceContainerHigh,
+                                ),
+                              );
+                            },
+                            onShare: () async {
+                              try {
+                                await sharePanoramaProject(project);
+                              } catch (_) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                          'Sharing is not available on this device.'),
+                                      backgroundColor: AppColors.error,
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                          )
+                              .animate()
+                              .fadeIn(delay: (index * 80).ms)
+                              .slideY(begin: 0.08, end: 0);
+                        },
+                      ),
                     ),
                   ),
               ],
@@ -311,7 +420,6 @@ class _FilterChip extends StatelessWidget {
 
 class _GalleryProjectCard extends StatelessWidget {
   final PanoramaProject project;
-  final String imagePath;
   final VoidCallback onTap;
   final VoidCallback onDelete;
   final VoidCallback onFavorite;
@@ -319,7 +427,6 @@ class _GalleryProjectCard extends StatelessWidget {
 
   const _GalleryProjectCard({
     required this.project,
-    required this.imagePath,
     required this.onTap,
     required this.onDelete,
     required this.onFavorite,
@@ -346,21 +453,12 @@ class _GalleryProjectCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius:
                         const BorderRadius.vertical(top: Radius.circular(20)),
-                    child: Image.asset(
-                      imagePath,
+                    child: ProjectImageView(
+                      project: project,
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stack) => Container(
-                        color: AppColors.surfaceContainerHigh,
-                        child: const Center(
-                          child: Icon(
-                            Icons.panorama_photosphere_rounded,
-                            size: 40,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
+                      fallback: () => const ProjectImageFallback(),
                     ),
                   ),
                   Positioned(
@@ -432,11 +530,11 @@ class _GalleryProjectCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${project.modeLabel} • ${project.frameCount}f',
+                          '${project.frameCount}f • ${project.formattedDate} • ${project.modeLabel}',
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: AppColors.textSecondary,
-                                    fontSize: 11,
+                                    fontSize: 10,
                                     fontFamily: 'JetBrains Mono',
                                   ),
                           maxLines: 1,
@@ -457,11 +555,31 @@ class _GalleryProjectCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     onSelected: (value) {
+                      if (value == 'favorite') onFavorite();
                       if (value == 'share') onShare();
                       if (value == 'delete') onDelete();
                     },
-                    itemBuilder: (context) => const [
+                    itemBuilder: (context) => [
                       PopupMenuItem(
+                        value: 'favorite',
+                        child: Row(
+                          children: [
+                            Icon(
+                              project.isFavorite
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              project.isFavorite
+                                  ? 'Remove favorite'
+                                  : 'Add to favorites',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const PopupMenuItem(
                         value: 'share',
                         child: Row(
                           children: [
@@ -471,7 +589,7 @@ class _GalleryProjectCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      PopupMenuItem(
+                      const PopupMenuItem(
                         value: 'delete',
                         child: Row(
                           children: [

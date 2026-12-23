@@ -20,13 +20,24 @@ object DeepLinkBridge {
     @Volatile
     var channel: MethodChannel? = null
 
+    @Volatile
+    private var lastUri: String? = null
+
+    @Volatile
+    private var lastUriAt: Long = 0L
+
     /**
      * Records [uri] and forwards it to Dart when an engine is attached.
-     * Ignores URIs that do not belong to the OAuth2 callback scheme.
+     * Ignores URIs that do not belong to the OAuth2 callback scheme and
+     * ignores duplicates delivered twice for the same redirect.
      */
     fun handleUri(uri: String?) {
         if (uri.isNullOrBlank()) return
         if (!uri.startsWith("$SCHEME://")) return
+        val now = System.currentTimeMillis()
+        if (uri == lastUri && now - lastUriAt < 5000L) return
+        lastUri = uri
+        lastUriAt = now
         pendingUri = uri
         channel?.invokeMethod("onDeepLink", uri)
     }

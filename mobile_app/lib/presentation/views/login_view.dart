@@ -108,7 +108,10 @@ class _LoginViewState extends State<LoginView> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    vm.clearError();
+                    context.push('/forgot-password');
+                  },
                   child: Text(
                     'Forgot Password?',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -218,7 +221,14 @@ class _LoginViewState extends State<LoginView> {
               _SocialLoginButton(
                 icon: Icons.phone_iphone,
                 label: 'Apple',
-                onPressed: () {},
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Sign in with Apple is not available yet.'),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                },
               ).animate().fadeIn(delay: 1050.ms),
               const Spacer(),
               // Footer Toggle

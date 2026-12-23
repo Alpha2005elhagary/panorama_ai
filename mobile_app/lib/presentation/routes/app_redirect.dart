@@ -14,16 +14,22 @@ const List<String> _authPaths = ['/login', '/register'];
 
 /// Computes the redirect target for [state] based on authentication state.
 ///
+/// - While a password recovery link is pending, always show `/reset-password`.
 /// - Protected routes with no session redirect to `/login`.
 /// - Auth routes with an active session redirect to `/home`.
 String? appRouterRedirect(
   GoRouterState state, {
   required bool isSignedIn,
   required bool isResolving,
+  bool hasPendingRecovery = false,
 }) {
-  if (isResolving) return null;
-
   final path = state.matchedLocation;
+
+  if (hasPendingRecovery && path != '/reset-password') {
+    return '/reset-password';
+  }
+
+  if (isResolving) return null;
 
   final isProtected =
       _protectedPaths.any((p) => path == p || path.startsWith('$p/'));

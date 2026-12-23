@@ -29,6 +29,8 @@ class AuthViewModel extends ChangeNotifier {
   final CreateSessionFromTokenUseCase _createSessionFromToken;
   final SignInWithEmailUseCase _signInWithEmail;
   final SignUpWithEmailUseCase _signUpWithEmail;
+  final RequestPasswordResetUseCase _requestPasswordReset;
+  final ResetPasswordUseCase _resetPassword;
   final SignOutUseCase _signOutUseCase;
 
   AppUser? _user;
@@ -36,6 +38,9 @@ class AuthViewModel extends ChangeNotifier {
   AuthStatus _status = AuthStatus.restoringSession;
   String? _errorMessage;
   bool _authorizing = false;
+
+  String? _recoveryUserId;
+  String? _recoverySecret;
 
   Completer<bool>? _googleCompleter;
   Timer? _authorizeTimeout;
@@ -47,12 +52,16 @@ class AuthViewModel extends ChangeNotifier {
     required CreateSessionFromTokenUseCase createSessionFromToken,
     required SignInWithEmailUseCase signInWithEmail,
     required SignUpWithEmailUseCase signUpWithEmail,
+    required RequestPasswordResetUseCase requestPasswordReset,
+    required ResetPasswordUseCase resetPassword,
     required SignOutUseCase signOutUseCase,
   })  : _getCurrentUser = getCurrentUser,
         _createGoogleOAuthToken = createGoogleOAuthToken,
         _createSessionFromToken = createSessionFromToken,
         _signInWithEmail = signInWithEmail,
         _signUpWithEmail = signUpWithEmail,
+        _requestPasswordReset = requestPasswordReset,
+        _resetPassword = resetPassword,
         _signOutUseCase = signOutUseCase {
     unawaited(checkAuth());
   }
@@ -68,6 +77,11 @@ class AuthViewModel extends ChangeNotifier {
   bool get isResolving => _status == AuthStatus.restoringSession;
   bool get isAuthorizing => _authorizing;
 
+  bool get hasPendingRecovery =>
+      _recoveryUserId != null && _recoverySecret != null;
+  String? get recoveryUserId => _recoveryUserId;
+  String? get recoverySecret => _recoverySecret;
+
   // ------------------------------------------------------------------ auth
 
   /// Restores the existing Appwrite session if one is active.
@@ -82,7 +96,7 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Starts the Appwrite OAuth2 token flow for Google Sign-In.
+  /// Opens the Appwrite OAuth2 token flow for Google Sign-In in the browser.
   Future<bool> signInWithGoogle() async {
     if (_authorizing) return false;
 
@@ -144,6 +158,21 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Handles deep link callbacks from `appwrite-callback-<projectId>://`.
   Future<bool> handleDeepLink(DeepLinkEvent event) async {
+    if (event.status == DeepLinkStatus.recovery) {
+      final userId = event.tokenId;
+      final secret = event.secret;
+      if (userId == null || secret == null) {
+        _errorMessage = 'The password reset link is invalid.';
+        notifyListeners();
+        return false;
+      }
+      _recoveryUserId = userId;
+      _recoverySecret = secret;
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    }
+
     if (event.status == DeepLinkStatus.success) {
       final tokenId = event.tokenId;
       final secret = event.secret;
@@ -232,6 +261,64 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  /// Sends a password reset email to [email].
+  Future<bool> requestPasswordReset(String email) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _requestPasswordReset(
+        email: email,
+        url: AppConstants.appwriteRecoveryUrl,
+      );
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = _describe(e);
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Completes password recovery with the new [password].
+  Future<bool> resetPassword(String password) async {
+    final userId = _recoveryUserId;
+    final secret = _recoverySecret;
+    if (userId == null || secret == null) {
+      _errorMessage = 'The password reset link is invalid or expired.';
+      notifyListeners();
+      return false;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _resetPassword(userId: userId, secret: secret, password: password);
+      _recoveryUserId = null;
+      _recoverySecret = null;
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = _describe(e);
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  void clearRecovery() {
+    if (_recoveryUserId == null && _recoverySecret == null) return;
+    _recoveryUserId = null;
+    _recoverySecret = null;
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     _isLoading = true;
     _authorizing = false;
@@ -270,8 +357,12 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> _openExternalUrl(String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null || !uri.hasScheme) return false;
-    if (!await canLaunchUrl(uri)) return false;
-    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('Auth: could not open browser: $e');
+      return false;
+    }
   }
 
   String _describe(Object error) {

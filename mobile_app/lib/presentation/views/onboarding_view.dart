@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
+import '../../di/service_locator.dart';
 
 class OnboardingView extends StatefulWidget {
   const OnboardingView({super.key});
@@ -46,8 +47,13 @@ class _OnboardingViewState extends State<OnboardingView> {
         curve: Curves.easeInOut,
       );
     } else {
-      context.go('/login');
+      _finishOnboarding();
     }
+  }
+
+  Future<void> _finishOnboarding() async {
+    await ServiceLocator.localStorage.saveOnboardingSeen();
+    if (mounted) context.go('/login');
   }
 
   @override
@@ -77,7 +83,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                       border: Border.all(color: AppColors.outlineVariant),
                     ),
                     child: TextButton(
-                      onPressed: () => context.go('/login'),
+                      onPressed: _finishOnboarding,
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

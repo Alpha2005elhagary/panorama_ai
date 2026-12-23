@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+import '../core/constants/app_constants.dart';
 import '../core/network/api_client.dart';
+import '../core/storage/local_database.dart';
 import '../core/storage/local_storage_service.dart';
 import '../data/datasources/appwrite_auth_datasource.dart';
 import '../data/repositories/auth_repository_impl.dart';
@@ -17,6 +21,7 @@ class ServiceLocator {
   ServiceLocator._();
 
   static late final LocalStorageService localStorage;
+  static late final LocalDatabase localDatabase;
   static late final ApiClient apiClient;
 
   // Data Sources
@@ -32,12 +37,16 @@ class ServiceLocator {
   static late final CreateSessionFromTokenUseCase createSessionFromTokenUseCase;
   static late final SignInWithEmailUseCase signInWithEmailUseCase;
   static late final SignUpWithEmailUseCase signUpWithEmailUseCase;
+  static late final RequestPasswordResetUseCase requestPasswordResetUseCase;
+  static late final ResetPasswordUseCase resetPasswordUseCase;
   static late final SignOutUseCase signOutUseCase;
 
   static late final GetProjectsUseCase getProjectsUseCase;
+  static late final AddProjectUseCase addProjectUseCase;
   static late final DeleteProjectUseCase deleteProjectUseCase;
   static late final ToggleFavoriteProjectUseCase toggleFavoriteProjectUseCase;
   static late final StitchImagesUseCase stitchImagesUseCase;
+  static late final SaveHistoryUseCase saveHistoryUseCase;
 
   // Presentation ViewModels
   static late final AuthViewModel authViewModel;
@@ -47,6 +56,14 @@ class ServiceLocator {
 
   static bool _initialized = false;
 
+  /// Picks the backend URL: saved setting first, then the hosted cloud API.
+  static Future<String> _resolveBaseUrl() async {
+    final saved = localStorage.getBackendUrl();
+    if (saved != null && saved.trim().isNotEmpty) return saved;
+    if (kIsWeb) return AppConstants.defaultStitchBaseUrl();
+    return AppConstants.defaultStitchBaseUrl();
+  }
+
   static Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
@@ -54,7 +71,10 @@ class ServiceLocator {
     localStorage = LocalStorageService();
     await localStorage.init();
 
-    apiClient = ApiClient();
+    localDatabase = LocalDatabase();
+    await localDatabase.init();
+
+    apiClient = ApiClient(baseUrl: await _resolveBaseUrl());
 
     // Data sources
     authDataSource = AppwriteAuthDataSource();
@@ -63,7 +83,7 @@ class ServiceLocator {
     authRepository = AuthRepositoryImpl(authDataSource);
     panoramaRepository = PanoramaRepositoryImpl(
       apiClient: apiClient,
-      localStorage: localStorage,
+      database: localDatabase,
     );
 
     // Use cases - Auth
@@ -74,14 +94,19 @@ class ServiceLocator {
         CreateSessionFromTokenUseCase(authRepository);
     signInWithEmailUseCase = SignInWithEmailUseCase(authRepository);
     signUpWithEmailUseCase = SignUpWithEmailUseCase(authRepository);
+    requestPasswordResetUseCase =
+        RequestPasswordResetUseCase(authRepository);
+    resetPasswordUseCase = ResetPasswordUseCase(authRepository);
     signOutUseCase = SignOutUseCase(authRepository);
 
     // Use cases - Panorama
     getProjectsUseCase = GetProjectsUseCase(panoramaRepository);
+    addProjectUseCase = AddProjectUseCase(panoramaRepository);
     deleteProjectUseCase = DeleteProjectUseCase(panoramaRepository);
     toggleFavoriteProjectUseCase =
         ToggleFavoriteProjectUseCase(panoramaRepository);
     stitchImagesUseCase = StitchImagesUseCase(panoramaRepository);
+    saveHistoryUseCase = SaveHistoryUseCase(panoramaRepository);
 
     // ViewModels (inject only use cases)
     authViewModel = AuthViewModel(
@@ -90,16 +115,27 @@ class ServiceLocator {
       createSessionFromToken: createSessionFromTokenUseCase,
       signInWithEmail: signInWithEmailUseCase,
       signUpWithEmail: signUpWithEmailUseCase,
+      requestPasswordReset: requestPasswordResetUseCase,
+      resetPassword: resetPasswordUseCase,
       signOutUseCase: signOutUseCase,
     );
     authViewModel.attachToDeepLinks();
 
-    studioViewModel = StudioViewModel(stitchImages: stitchImagesUseCase);
+    studioViewModel = StudioViewModel(
+      stitchImages: stitchImagesUseCase,
+      addProject: addProjectUseCase,
+      saveHistory: saveHistoryUseCase,
+    );
     galleryViewModel = GalleryViewModel(
       getProjects: getProjectsUseCase,
+      addProjectUseCase: addProjectUseCase,
       deleteProjectUseCase: deleteProjectUseCase,
       toggleFavoriteUseCase: toggleFavoriteProjectUseCase,
     );
-    settingsViewModel = SettingsViewModel();
+    settingsViewModel = SettingsViewModel(
+      apiClient: apiClient,
+      localStorage: localStorage,
+      database: localDatabase,
+    );
   }
 }
