@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../viewmodels/viewmodels.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/google_icon.dart';
@@ -51,13 +52,15 @@ class _RegisterViewState extends State<RegisterView> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.arrow_back, color: AppColors.onSurfaceVariant, size: 20),
+                        const Icon(Icons.arrow_back,
+                            color: AppColors.onSurfaceVariant, size: 20),
                         const SizedBox(width: 4),
                         Text(
                           'Back to Sign In',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
                         ),
                       ],
                     ),
@@ -71,8 +74,8 @@ class _RegisterViewState extends State<RegisterView> {
                   Text(
                     'Set up your PANORAMA AI workspace for cloud and local stitching.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                          color: AppColors.textSecondary,
+                        ),
                   ).animate().fadeIn(delay: 200.ms),
                 ],
               ),
@@ -102,7 +105,8 @@ class _RegisterViewState extends State<RegisterView> {
                     controller: _pwCtrl,
                     obscureText: _obscurePassword,
                     isPassword: true,
-                    onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
+                    onToggle: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                   ).animate().fadeIn(delay: 500.ms).slideX(begin: -0.1, end: 0),
                   const SizedBox(height: 8),
                   // Strength Indicator (Static for UI match)
@@ -123,8 +127,8 @@ class _RegisterViewState extends State<RegisterView> {
                       Text(
                         'Strong',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.success,
-                        ),
+                              color: AppColors.success,
+                            ),
                       ),
                     ],
                   ).animate().fadeIn(delay: 550.ms),
@@ -146,19 +150,22 @@ class _RegisterViewState extends State<RegisterView> {
                         height: 24,
                         child: Checkbox(
                           value: _agreeTerms,
-                          onChanged: (val) => setState(() => _agreeTerms = val ?? false),
+                          onChanged: (val) =>
+                              setState(() => _agreeTerms = val ?? false),
                           activeColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4)),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'I agree to the PANORAMA AI Terms of Service and Privacy Policy.',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                            height: 1.4,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.onSurfaceVariant,
+                                    height: 1.4,
+                                  ),
                         ),
                       ),
                     ],
@@ -184,7 +191,8 @@ class _RegisterViewState extends State<RegisterView> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
                         ),
                         onPressed: () async {
                           final name = _nameCtrl.text.trim();
@@ -193,7 +201,8 @@ class _RegisterViewState extends State<RegisterView> {
                           if (!_agreeTerms) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Please agree to the Terms of Service.'),
+                                content: Text(
+                                    'Please agree to the Terms of Service.'),
                                 backgroundColor: AppColors.error,
                               ),
                             );
@@ -224,9 +233,10 @@ class _RegisterViewState extends State<RegisterView> {
                         },
                         child: Text(
                           'Create Account',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: AppColors.onPrimary,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: AppColors.onPrimary,
+                                  ),
                         ),
                       ),
                     ),
@@ -235,17 +245,20 @@ class _RegisterViewState extends State<RegisterView> {
                   // Divider
                   Row(
                     children: [
-                      const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                      const Expanded(
+                          child: Divider(color: AppColors.outlineVariant)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'or sign up with',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
                         ),
                       ),
-                      const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                      const Expanded(
+                          child: Divider(color: AppColors.outlineVariant)),
                     ],
                   ).animate().fadeIn(delay: 850.ms),
                   const SizedBox(height: 20),
@@ -253,14 +266,14 @@ class _RegisterViewState extends State<RegisterView> {
                   SizedBox(
                     width: double.infinity,
                     child: GlassCard(
-                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 14, horizontal: 16),
                       borderRadius: 16,
                       child: InkWell(
                         onTap: authVM.isAuthorizing
                             ? null
                             : () async {
-                                final success =
-                                    await authVM.signInWithGoogle();
+                                final success = await authVM.signInWithGoogle();
                                 if (!mounted) return;
                                 if (success) {
                                   context.go('/home');
@@ -306,39 +319,62 @@ class _RegisterViewState extends State<RegisterView> {
                       ),
                     ),
                   ).animate().fadeIn(delay: 900.ms),
-                  const SizedBox(height: 12),
-                  GlassCard(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    borderRadius: 16,
-                    child: InkWell(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                                'Sign up with Apple is not available yet.'),
-                            backgroundColor: AppColors.error,
+                  if (AppConstants.appleSignInEnabled) ...[
+                    const SizedBox(height: 12),
+                    GlassCard(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      borderRadius: 16,
+                      child: InkWell(
+                        onTap: authVM.isAuthorizing
+                            ? null
+                            : () async {
+                                final success = await authVM.signInWithApple();
+                                if (!mounted) return;
+                                if (success) {
+                                  context.go('/home');
+                                } else if (authVM.errorMessage != null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(authVM.errorMessage!),
+                                      backgroundColor: AppColors.error,
+                                    ),
+                                  );
+                                }
+                              },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (authVM.isAuthorizing)
+                                const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.textPrimary),
+                                  ),
+                                )
+                              else
+                                const Icon(Icons.phone_iphone,
+                                    color: AppColors.textPrimary, size: 20),
+                              const SizedBox(width: 8),
+                              Text(
+                                authVM.isAuthorizing
+                                    ? 'Signing up with Apple...'
+                                    : 'Sign up with Apple',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(color: AppColors.textPrimary),
+                              ),
+                            ],
                           ),
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Center(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.phone_iphone, color: AppColors.textPrimary, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Apple',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge
-                                  ?.copyWith(color: AppColors.textPrimary),
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                  ).animate().fadeIn(delay: 950.ms),
+                    ).animate().fadeIn(delay: 950.ms),
+                  ],
                 ],
               ),
               const SizedBox(height: 40),
@@ -349,8 +385,8 @@ class _RegisterViewState extends State<RegisterView> {
                   child: Text.rich(
                     TextSpan(
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
+                            color: AppColors.onSurfaceVariant,
+                          ),
                       children: [
                         const TextSpan(text: 'Already have an account? '),
                         TextSpan(
@@ -400,8 +436,8 @@ class _RegisterViewState extends State<RegisterView> {
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: AppColors.textSecondary,
-          ),
+                color: AppColors.textSecondary,
+              ),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -409,15 +445,16 @@ class _RegisterViewState extends State<RegisterView> {
           obscureText: obscureText,
           keyboardType: keyboardType,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.textPrimary,
-          ),
+                color: AppColors.textPrimary,
+              ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.outline,
-            ),
+                  color: AppColors.outline,
+                ),
             prefixIcon: Icon(icon, color: AppColors.onSurfaceVariant, size: 20),
-            prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            prefixIconConstraints:
+                const BoxConstraints(minWidth: 48, minHeight: 48),
             suffixIcon: isPassword
                 ? IconButton(
                     icon: Icon(
@@ -440,9 +477,11 @@ class _RegisterViewState extends State<RegisterView> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppColors.electricIndigo, width: 1.5),
+              borderSide:
+                  const BorderSide(color: AppColors.electricIndigo, width: 1.5),
             ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
           ),
         ),
       ],

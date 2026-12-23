@@ -32,6 +32,17 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<String> createAppleOAuthTokenUrl({
+    required String successUrl,
+    required String failureUrl,
+  }) {
+    return _dataSource.createAppleOAuth2Token(
+      successUrl: successUrl,
+      failureUrl: failureUrl,
+    );
+  }
+
+  @override
   Future<AppUser> createSessionFromToken({
     required String tokenId,
     required String secret,

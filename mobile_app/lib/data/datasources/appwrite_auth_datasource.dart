@@ -29,9 +29,31 @@ class AppwriteAuthDataSource {
   Future<String> createGoogleOAuth2Token({
     required String successUrl,
     required String failureUrl,
+  }) =>
+      _createOAuth2Token(
+        provider: OAuthProvider.google,
+        successUrl: successUrl,
+        failureUrl: failureUrl,
+      );
+
+  /// Builds the Appwrite OAuth2 token URL for Apple Sign In.
+  Future<String> createAppleOAuth2Token({
+    required String successUrl,
+    required String failureUrl,
+  }) =>
+      _createOAuth2Token(
+        provider: OAuthProvider.apple,
+        successUrl: successUrl,
+        failureUrl: failureUrl,
+      );
+
+  Future<String> _createOAuth2Token({
+    required OAuthProvider provider,
+    required String successUrl,
+    required String failureUrl,
   }) async {
     final base = Uri.parse(
-      '${AppConstants.appwriteEndpoint}/account/tokens/oauth2/${OAuthProvider.google.value}',
+      '${AppConstants.appwriteEndpoint}/account/tokens/oauth2/${provider.value}',
     );
     return base.replace(queryParameters: {
       'project': AppConstants.appwriteProjectId,

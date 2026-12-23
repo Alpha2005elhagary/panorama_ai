@@ -2,6 +2,14 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'PANORAMA AI';
+
+  /// Shows the Apple sign-in button. Enable after configuring the Apple
+  /// provider in Appwrite and building with
+  /// `--dart-define=APPLE_SIGN_IN_ENABLED=true`.
+  static const bool appleSignInEnabled = bool.fromEnvironment(
+    'APPLE_SIGN_IN_ENABLED',
+    defaultValue: false,
+  );
   static const Duration apiTimeout = Duration(seconds: 120);
 
   /// Public cloud backend URL (deployed 24/7). Can be overridden at build

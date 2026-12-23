@@ -22,6 +22,20 @@ class CreateGoogleOAuthTokenUseCase {
       );
 }
 
+class CreateAppleOAuthTokenUseCase {
+  final AuthRepository _repository;
+  const CreateAppleOAuthTokenUseCase(this._repository);
+
+  Future<String> call({
+    required String successUrl,
+    required String failureUrl,
+  }) =>
+      _repository.createAppleOAuthTokenUrl(
+        successUrl: successUrl,
+        failureUrl: failureUrl,
+      );
+}
+
 class CreateSessionFromTokenUseCase {
   final AuthRepository _repository;
   const CreateSessionFromTokenUseCase(this._repository);

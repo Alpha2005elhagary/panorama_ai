@@ -11,6 +11,12 @@ abstract class AuthRepository {
     required String failureUrl,
   });
 
+  /// Step 1 of Appwrite OAuth2 token flow: requests an Apple login URL.
+  Future<String> createAppleOAuthTokenUrl({
+    required String successUrl,
+    required String failureUrl,
+  });
+
   /// Step 2 of Appwrite OAuth2 token flow: exchanges `tokenId` + `secret`
   /// for an authenticated session and returns the signed-in user.
   Future<AppUser> createSessionFromToken({

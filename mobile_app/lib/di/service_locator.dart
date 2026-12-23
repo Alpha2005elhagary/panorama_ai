@@ -34,6 +34,7 @@ class ServiceLocator {
   // Use Cases
   static late final GetCurrentUserUseCase getCurrentUserUseCase;
   static late final CreateGoogleOAuthTokenUseCase createGoogleOAuthTokenUseCase;
+  static late final CreateAppleOAuthTokenUseCase createAppleOAuthTokenUseCase;
   static late final CreateSessionFromTokenUseCase createSessionFromTokenUseCase;
   static late final SignInWithEmailUseCase signInWithEmailUseCase;
   static late final SignUpWithEmailUseCase signUpWithEmailUseCase;
@@ -90,6 +91,8 @@ class ServiceLocator {
     getCurrentUserUseCase = GetCurrentUserUseCase(authRepository);
     createGoogleOAuthTokenUseCase =
         CreateGoogleOAuthTokenUseCase(authRepository);
+    createAppleOAuthTokenUseCase =
+        CreateAppleOAuthTokenUseCase(authRepository);
     createSessionFromTokenUseCase =
         CreateSessionFromTokenUseCase(authRepository);
     signInWithEmailUseCase = SignInWithEmailUseCase(authRepository);
@@ -112,6 +115,7 @@ class ServiceLocator {
     authViewModel = AuthViewModel(
       getCurrentUser: getCurrentUserUseCase,
       createGoogleOAuthToken: createGoogleOAuthTokenUseCase,
+      createAppleOAuthToken: createAppleOAuthTokenUseCase,
       createSessionFromToken: createSessionFromTokenUseCase,
       signInWithEmail: signInWithEmailUseCase,
       signUpWithEmail: signUpWithEmailUseCase,

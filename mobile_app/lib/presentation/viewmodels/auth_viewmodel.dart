@@ -26,6 +26,7 @@ enum AuthStatus {
 class AuthViewModel extends ChangeNotifier {
   final GetCurrentUserUseCase _getCurrentUser;
   final CreateGoogleOAuthTokenUseCase _createGoogleOAuthToken;
+  final CreateAppleOAuthTokenUseCase _createAppleOAuthToken;
   final CreateSessionFromTokenUseCase _createSessionFromToken;
   final SignInWithEmailUseCase _signInWithEmail;
   final SignUpWithEmailUseCase _signUpWithEmail;
@@ -42,13 +43,14 @@ class AuthViewModel extends ChangeNotifier {
   String? _recoveryUserId;
   String? _recoverySecret;
 
-  Completer<bool>? _googleCompleter;
+  Completer<bool>? _oauthCompleter;
   Timer? _authorizeTimeout;
   StreamSubscription<DeepLinkEvent>? _deepLinkSubscription;
 
   AuthViewModel({
     required GetCurrentUserUseCase getCurrentUser,
     required CreateGoogleOAuthTokenUseCase createGoogleOAuthToken,
+    required CreateAppleOAuthTokenUseCase createAppleOAuthToken,
     required CreateSessionFromTokenUseCase createSessionFromToken,
     required SignInWithEmailUseCase signInWithEmail,
     required SignUpWithEmailUseCase signUpWithEmail,
@@ -57,6 +59,7 @@ class AuthViewModel extends ChangeNotifier {
     required SignOutUseCase signOutUseCase,
   })  : _getCurrentUser = getCurrentUser,
         _createGoogleOAuthToken = createGoogleOAuthToken,
+        _createAppleOAuthToken = createAppleOAuthToken,
         _createSessionFromToken = createSessionFromToken,
         _signInWithEmail = signInWithEmail,
         _signUpWithEmail = signUpWithEmail,
@@ -97,7 +100,24 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   /// Opens the Appwrite OAuth2 token flow for Google Sign-In in the browser.
-  Future<bool> signInWithGoogle() async {
+  Future<bool> signInWithGoogle() => _startOAuth(
+        providerLabel: 'Google',
+        createTokenUrl: _createGoogleOAuthToken,
+      );
+
+  /// Opens the Appwrite OAuth2 token flow for Apple Sign In in the browser.
+  Future<bool> signInWithApple() => _startOAuth(
+        providerLabel: 'Apple',
+        createTokenUrl: _createAppleOAuthToken,
+      );
+
+  Future<bool> _startOAuth({
+    required String providerLabel,
+    required Future<String> Function({
+      required String successUrl,
+      required String failureUrl,
+    }) createTokenUrl,
+  }) async {
     if (_authorizing) return false;
 
     _authorizing = true;
@@ -106,12 +126,12 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     final completer = Completer<bool>();
-    _googleCompleter = completer;
+    _oauthCompleter = completer;
 
     _authorizeTimeout = Timer(const Duration(seconds: 180), () {
       if (!completer.isCompleted) {
         _authorizing = false;
-        _googleCompleter = null;
+        _oauthCompleter = null;
         _status = AuthStatus.signedOut;
         _errorMessage = 'Sign-in timed out. Please try again.';
         notifyListeners();
@@ -120,7 +140,7 @@ class AuthViewModel extends ChangeNotifier {
     });
 
     try {
-      final loginUrl = await _createGoogleOAuthToken(
+      final loginUrl = await createTokenUrl(
         successUrl: AppConstants.appwriteOAuthSuccessUrl,
         failureUrl: AppConstants.appwriteOAuthFailureUrl,
       );
@@ -128,9 +148,9 @@ class AuthViewModel extends ChangeNotifier {
       final launched = await _openExternalUrl(loginUrl);
       if (!launched) {
         _authorizing = false;
-        _googleCompleter = null;
+        _oauthCompleter = null;
         _status = AuthStatus.signedOut;
-        _errorMessage = 'Unable to open the Google sign-in page.';
+        _errorMessage = 'Unable to open the $providerLabel sign-in page.';
         notifyListeners();
         if (!completer.isCompleted) completer.complete(false);
         return false;
@@ -138,13 +158,13 @@ class AuthViewModel extends ChangeNotifier {
 
       final ok = await completer.future;
       _authorizing = false;
-      _googleCompleter = null;
+      _oauthCompleter = null;
       _status = ok ? AuthStatus.authenticated : AuthStatus.signedOut;
       notifyListeners();
       return ok;
     } catch (e) {
       _authorizing = false;
-      _googleCompleter = null;
+      _oauthCompleter = null;
       _status = AuthStatus.signedOut;
       _errorMessage = _describe(e);
       notifyListeners();
@@ -180,7 +200,7 @@ class AuthViewModel extends ChangeNotifier {
         _errorMessage = 'Missing OAuth2 credentials in the callback URL.';
         _status = AuthStatus.signedOut;
         notifyListeners();
-        _completeGoogle(false);
+        _completeOAuth(false);
         return false;
       }
 
@@ -192,14 +212,14 @@ class AuthViewModel extends ChangeNotifier {
         _errorMessage = null;
         _isLoading = false;
         notifyListeners();
-        _completeGoogle(true);
+        _completeOAuth(true);
         return true;
       } catch (e) {
         _errorMessage = _describe(e);
         _status = AuthStatus.signedOut;
         _isLoading = false;
         notifyListeners();
-        _completeGoogle(false);
+        _completeOAuth(false);
         return false;
       }
     }
@@ -207,7 +227,7 @@ class AuthViewModel extends ChangeNotifier {
     _errorMessage = event.error ?? 'Sign-in was cancelled. Please try again.';
     _status = AuthStatus.signedOut;
     notifyListeners();
-    _completeGoogle(false);
+    _completeOAuth(false);
     return false;
   }
 
@@ -322,7 +342,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> signOut() async {
     _isLoading = true;
     _authorizing = false;
-    _completeGoogle(false);
+    _completeOAuth(false);
     _authorizeTimeout?.cancel();
     _authorizeTimeout = null;
     notifyListeners();
@@ -346,9 +366,9 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _completeGoogle(bool value) {
-    final c = _googleCompleter;
-    _googleCompleter = null;
+  void _completeOAuth(bool value) {
+    final c = _oauthCompleter;
+    _oauthCompleter = null;
     if (c != null && !c.isCompleted) {
       c.complete(value);
     }
