@@ -50,6 +50,9 @@ abstract class AuthRepository {
     required String password,
   });
 
+  /// Updates the signed-in user's display name.
+  Future<AppUser> updateName(String name);
+
   /// Deletes the current session.
   Future<void> signOut();
 }

@@ -30,6 +30,20 @@ class LocalStorageService extends ChangeNotifier {
   Future<void> saveBackendUrl(String url) async => await _prefs?.setString('backend_url', url);
   String? getBackendUrl() => _prefs?.getString('backend_url');
 
+  // Appearance / theme mode
+  Future<void> saveThemeMode(String mode) async => await _prefs?.setString('theme_mode', mode);
+  String? getThemeMode() => _prefs?.getString('theme_mode');
+
+  // Profile avatar (local file path)
+  Future<void> saveAvatarPath(String? path) async {
+    if (path == null || path.isEmpty) {
+      await _prefs?.remove('profile_avatar_path');
+    } else {
+      await _prefs?.setString('profile_avatar_path', path);
+    }
+  }
+  String? getAvatarPath() => _prefs?.getString('profile_avatar_path');
+
   Future<void> saveLastPanorama({required String path, required String timestamp, required int image1Size, required int image2Size}) async {
     await _prefs?.setString('last_panorama', jsonEncode({'path': path, 'timestamp': timestamp, 'image1_size': image1Size, 'image2_size': image2Size}));
   }

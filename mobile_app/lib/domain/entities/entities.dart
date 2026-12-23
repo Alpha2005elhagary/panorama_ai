@@ -24,6 +24,7 @@ class AppUser {
   final String name;
   final String? photoUrl;
   final String? provider;
+  final String? avatarPath;
 
   const AppUser({
     required this.id,
@@ -31,7 +32,25 @@ class AppUser {
     required this.name,
     this.photoUrl,
     this.provider,
+    this.avatarPath,
   });
+
+  AppUser copyWith({
+    String? name,
+    String? photoUrl,
+    String? provider,
+    String? avatarPath,
+    bool clearAvatar = false,
+  }) {
+    return AppUser(
+      id: id,
+      email: email,
+      name: name ?? this.name,
+      photoUrl: photoUrl ?? this.photoUrl,
+      provider: provider ?? this.provider,
+      avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
+    );
+  }
 
   /// Returns [name] when available, falling back to [email].
   String get displayName => name.trim().isNotEmpty ? name : email;

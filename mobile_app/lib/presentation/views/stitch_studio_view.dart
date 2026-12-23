@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/viewmodels.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/panorama_bottom_nav.dart';
 import '../../core/widgets/project_image.dart';
@@ -13,7 +15,7 @@ import '../../superwall_setup.dart';
 import '../../data/models/panorama_project.dart';
 
 class StitchStudioView extends StatefulWidget {
-  const StitchStudioView({super.key});
+  StitchStudioView({super.key});
 
   @override
   State<StitchStudioView> createState() => _StitchStudioViewState();
@@ -38,12 +40,12 @@ class _StitchStudioViewState extends State<StitchStudioView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      bottomNavigationBar: const PanoramaBottomNav(currentIndex: 1),
+      bottomNavigationBar: PanoramaBottomNav(currentIndex: 1),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
               color: AppColors.onSurface, size: 20),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/home'),
@@ -58,7 +60,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.panorama_rounded,
+            icon: Icon(Icons.panorama_rounded,
                 color: AppColors.onSurface, size: 24),
             onPressed: () =>
                 setState(() => _showResultPreview = !_showResultPreview),
@@ -79,14 +81,14 @@ class _StitchStudioViewState extends State<StitchStudioView> {
           final gridRows = (itemCount / 2).ceil();
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 120),
+            padding: EdgeInsets.only(bottom: 120),
             child: Column(
               children: [
                 // Multi-Image Selection Dock
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(20),
                       child: Row(
                         children: [
                           Expanded(
@@ -103,7 +105,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                                   ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Text(
                             frames.length < 2 ? 'Add 2+ photos' : 'Add more',
                             style: Theme.of(context)
@@ -118,15 +120,15 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: EdgeInsets.symmetric(horizontal: 20),
                       child: itemCount == 0
                           ? _buildEmptyFrames(stitchVM)
                           : SizedBox(
                               height: gridRows * 152.0 + (gridRows - 1) * 12,
                               child: GridView.builder(
-                                physics: const NeverScrollableScrollPhysics(),
+                                physics: NeverScrollableScrollPhysics(),
                                 gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                    SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   crossAxisSpacing: 12,
                                   mainAxisSpacing: 12,
@@ -148,9 +150,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
 
                 // Configuration Section
                 Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(20),
                   child: GlassCard(
-                    padding: const EdgeInsets.all(20),
+                    padding: EdgeInsets.all(20),
                     borderRadius: 18,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,7 +168,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                                   children: [
                                     Icon(Icons.tune_rounded,
                                         color: AppColors.cyanNeon, size: 24),
-                                    const SizedBox(width: 12),
+                                    SizedBox(width: 12),
                                     Flexible(
                                       child: Text(
                                         'Stitching Configuration',
@@ -195,7 +197,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                           ),
                         ),
                         if (_showConfig) ...[
-                          const SizedBox(height: 20),
+                          SizedBox(height: 20),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -208,7 +210,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                                       color: AppColors.onSurfaceVariant,
                                     ),
                               ),
-                              const SizedBox(height: 12),
+                              SizedBox(height: 12),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
@@ -245,7 +247,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -258,7 +260,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                                       color: AppColors.onSurfaceVariant,
                                     ),
                               ),
-                              const SizedBox(height: 12),
+                              SizedBox(height: 12),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
@@ -296,7 +298,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
 
                 // Primary Action Button
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
                   child: SizedBox(
                     width: double.infinity,
                     height: 56,
@@ -308,7 +310,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                           BoxShadow(
                             color: AppColors.primary.withValues(alpha: 0.25),
                             blurRadius: 20,
-                            offset: const Offset(0, 8),
+                            offset: Offset(0, 8),
                           ),
                         ],
                       ),
@@ -326,7 +328,13 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                                 final ok = await stitchVM.startStitching();
                                 if (!context.mounted) return;
                                 if (ok) {
-                                  setState(() => _showResultPreview = true);
+                                  await context.read<GalleryViewModel>().loadProjects();
+                                  await context.read<SettingsViewModel>().refreshStorage();
+                                  unawaited(NotificationService.instance.show(
+                                    title: 'Panorama ready',
+                                    body: 'Your panorama has been stitched and saved.',
+                                  ));
+                                  _showMessage('Panorama stitched and saved.');
                                 } else {
                                   _showMessage(
                                     stitchVM.errorMessage ??
@@ -336,7 +344,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                                 }
                               },
                         child: stitchVM.isProcessing
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
@@ -348,9 +356,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                             : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.auto_awesome_rounded,
+                                  Icon(Icons.auto_awesome_rounded,
                                       color: AppColors.onPrimary, size: 24),
-                                  const SizedBox(width: 8),
+                                  SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
                                       stitchVM.selectedFrames.length < 2
@@ -401,9 +409,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.add_photo_alternate_rounded,
+              Icon(Icons.add_photo_alternate_rounded,
                   color: AppColors.cyanNeon, size: 48),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Text(
                 'Add overlapping frames',
                 style: Theme.of(context)
@@ -411,7 +419,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     .titleMedium
                     ?.copyWith(color: AppColors.onSurface),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Text(
                 'Pick 2 photos from your device to stitch into a panorama.',
                 textAlign: TextAlign.center,
@@ -420,7 +428,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     .bodySmall
                     ?.copyWith(color: AppColors.onSurfaceVariant),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Text(
                 'Choose Images',
                 style: Theme.of(context)
@@ -458,7 +466,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Icon(Icons.photo_camera_rounded,
                     color: AppColors.cyanNeon, size: 24),
                 SizedBox(width: 4),
@@ -466,7 +474,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     color: AppColors.cyanNeon, size: 24),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'Add Images',
               style: Theme.of(context)
@@ -474,7 +482,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   .labelLarge
                   ?.copyWith(color: AppColors.onSurface),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text(
               'Camera or Gallery',
               style: Theme.of(context)
@@ -501,7 +509,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
           Expanded(
             child: ClipRRect(
               borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(16)),
+                  BorderRadius.vertical(top: Radius.circular(16)),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -510,7 +518,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) => Container(
                       color: AppColors.surfaceContainerHigh,
-                      child: const Icon(Icons.broken_image_rounded,
+                      child: Icon(Icons.broken_image_rounded,
                           color: AppColors.textMuted),
                     ),
                   ),
@@ -520,7 +528,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     child: Container(
                       width: 24,
                       height: 24,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
@@ -550,7 +558,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.outlineVariant),
                         ),
-                        child: const Icon(Icons.close_rounded,
+                        child: Icon(Icons.close_rounded,
                             color: AppColors.onSurface, size: 16),
                       ),
                     ),
@@ -559,9 +567,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -576,12 +584,12 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                         ),
                   ),
                 ),
-                const Icon(Icons.drag_indicator_rounded,
+                Icon(Icons.drag_indicator_rounded,
                     color: AppColors.onSurface, size: 20),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
         ],
       ),
     );
@@ -608,7 +616,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
     final frames = project?.frameCount ?? stitchVM.selectedFrames.length;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -619,9 +627,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   onTap: () => setState(() => _showResultPreview = false),
                   child: Row(
                     children: [
-                      const Icon(Icons.arrow_back_ios_new_rounded,
+                      Icon(Icons.arrow_back_ios_new_rounded,
                           color: AppColors.onSurfaceVariant, size: 20),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           'Back to Frames',
@@ -637,10 +645,10 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(9999),
@@ -660,7 +668,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           Container(
             height: 256,
             decoration: BoxDecoration(
@@ -670,7 +678,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  offset: Offset(0, 8),
                 ),
               ],
             ),
@@ -693,7 +701,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     top: 12,
                     left: 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: AppColors.background.withValues(alpha: 0.85),
@@ -717,7 +725,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                         _ZoomButton(
                             icon: Icons.zoom_out_rounded,
                             onTap: stitchVM.zoomOut),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         _ZoomButton(
                             icon: Icons.zoom_in_rounded,
                             onTap: stitchVM.zoomIn),
@@ -728,9 +736,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           GlassCard(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(20),
             borderRadius: 16,
             child: Column(
               children: [
@@ -752,7 +760,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
@@ -774,7 +782,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             height: 56,
@@ -786,7 +794,7 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.25),
                     blurRadius: 20,
-                    offset: const Offset(0, 8),
+                    offset: Offset(0, 8),
                   ),
                 ],
               ),
@@ -812,9 +820,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.download_rounded,
+                    Icon(Icons.download_rounded,
                         color: AppColors.onPrimary, size: 24),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text(
                       'Save to Local Gallery',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -827,12 +835,12 @@ class _StitchStudioViewState extends State<StitchStudioView> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                   borderRadius: 16,
                   child: InkWell(
                     onTap: () => _shareResult(stitchVM),
@@ -841,9 +849,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.share_rounded,
+                          Icon(Icons.share_rounded,
                               color: AppColors.onSurface, size: 22),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Text(
                             'Share',
                             style: Theme.of(context)
@@ -860,10 +868,10 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                   borderRadius: 16,
                   child: InkWell(
                     onTap: () {
@@ -878,9 +886,9 @@ class _StitchStudioViewState extends State<StitchStudioView> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.info_outline_rounded,
+                          Icon(Icons.info_outline_rounded,
                               color: AppColors.onSurface, size: 22),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Text(
                             'View Details',
                             style: Theme.of(context)
@@ -932,7 +940,7 @@ class _ModeChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _ModeChip({
+  _ModeChip({
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -943,8 +951,8 @@ class _ModeChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        duration: Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primary.withValues(alpha: 0.2)
@@ -972,7 +980,7 @@ class _TelemetryItem extends StatelessWidget {
   final String value;
   final Color valueColor;
 
-  const _TelemetryItem({
+  _TelemetryItem({
     required this.label,
     required this.value,
     required this.valueColor,
@@ -989,7 +997,7 @@ class _TelemetryItem extends StatelessWidget {
                 color: AppColors.onSurfaceVariant,
               ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
           value,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -1007,7 +1015,7 @@ class _ZoomButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _ZoomButton({
+  _ZoomButton({
     required this.icon,
     required this.onTap,
   });

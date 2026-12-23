@@ -7,7 +7,7 @@ class FloatingBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<BottomNavItem> items;
 
-  const FloatingBottomNav({
+  FloatingBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
@@ -17,7 +17,7 @@ class FloatingBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
@@ -38,7 +38,7 @@ class FloatingBottomNav extends StatelessWidget {
                   onTap: () => onTap(index),
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -47,7 +47,7 @@ class FloatingBottomNav extends StatelessWidget {
                           color: selected ? AppColors.cyanNeon : AppColors.textSecondary,
                           size: 24,
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text(
                           item.label,
                           style: TextStyle(
@@ -73,5 +73,5 @@ class BottomNavItem {
   final IconData icon;
   final String label;
 
-  const BottomNavItem({required this.icon, required this.label});
+  BottomNavItem({required this.icon, required this.label});
 }

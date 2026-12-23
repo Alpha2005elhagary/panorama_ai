@@ -8,7 +8,7 @@ import '../../core/widgets/glass_card.dart';
 import '../viewmodels/viewmodels.dart';
 
 class ForgotPasswordView extends StatefulWidget {
-  const ForgotPasswordView({super.key});
+  ForgotPasswordView({super.key});
 
   @override
   State<ForgotPasswordView> createState() => _ForgotPasswordViewState();
@@ -36,7 +36,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Enter a valid email address.'),
           backgroundColor: AppColors.error,
         ),
@@ -66,7 +66,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -75,8 +75,8 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.arrow_back, color: AppColors.onSurfaceVariant, size: 20),
-                    const SizedBox(width: 4),
+                    Icon(Icons.arrow_back, color: AppColors.onSurfaceVariant, size: 20),
+                    SizedBox(width: 4),
                     Text(
                       'Back to Sign In',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -86,7 +86,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                   ],
                 ),
               ).animate().fadeIn().slideX(begin: -0.1, end: 0),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               Container(
                 width: 56,
                 height: 56,
@@ -95,14 +95,14 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                   gradient: AppColors.primaryToContainer,
                   border: Border.all(color: AppColors.outlineVariant),
                 ),
-                child: const Icon(Icons.lock_reset_rounded, color: AppColors.onPrimary, size: 28),
+                child: Icon(Icons.lock_reset_rounded, color: AppColors.onPrimary, size: 28),
               ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               Text(
                 'Forgot Password?',
                 style: Theme.of(context).textTheme.headlineLarge,
               ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.2, end: 0),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text(
                 _sent
                     ? 'We sent a reset link to your email. Open the link to choose a new password.'
@@ -112,18 +112,18 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                       height: 1.5,
                     ),
               ).animate().fadeIn(delay: 200.ms),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               if (_sent)
                 GlassCard(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(20),
                   borderRadius: 18,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.mark_email_read_rounded, color: AppColors.success, size: 24),
-                          const SizedBox(width: 10),
+                          Icon(Icons.mark_email_read_rounded, color: AppColors.success, size: 24),
+                          SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Check your inbox',
@@ -135,7 +135,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Text(
                         'The link expires in 1 hour. If you do not see the email, check your spam folder.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -143,7 +143,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                               height: 1.5,
                             ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
                         height: 52,
@@ -180,7 +180,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                         color: AppColors.textSecondary,
                       ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 TextField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
@@ -192,8 +192,8 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.outline,
                         ),
-                    prefixIcon: const Icon(Icons.mail, color: AppColors.cyanNeon, size: 20),
-                    prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    prefixIcon: Icon(Icons.mail, color: AppColors.cyanNeon, size: 20),
+                    prefixIconConstraints: BoxConstraints(minWidth: 48, minHeight: 48),
                     filled: true,
                     fillColor: AppColors.surfaceContainer,
                     border: OutlineInputBorder(
@@ -206,12 +206,12 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                      borderSide: BorderSide(color: AppColors.primary, width: 2),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                    contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   height: 56,
@@ -231,7 +231,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                       ),
                       onPressed: vm.isLoading ? null : _submit,
                       child: vm.isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(

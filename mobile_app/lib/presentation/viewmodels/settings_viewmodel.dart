@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -25,13 +25,43 @@ class SettingsViewModel extends ChangeNotifier {
   int _projectCount = 0;
   List<Map<String, dynamic>> _history = [];
 
+  late ThemeMode _themeMode;
+
   SettingsViewModel({
     required ApiClient apiClient,
     required LocalStorageService localStorage,
     required LocalDatabase database,
   })  : _apiClient = apiClient,
         _localStorage = localStorage,
-        _database = database;
+        _database = database {
+    _themeMode = _parseThemeMode(_localStorage.getThemeMode());
+  }
+
+  ThemeMode get themeMode => _themeMode;
+
+  static ThemeMode _parseThemeMode(String? value) {
+    switch (value) {
+      case 'light':
+        return ThemeMode.light;
+      case 'system':
+        return ThemeMode.system;
+      default:
+        return ThemeMode.dark;
+    }
+  }
+
+  /// Changes and persists the app theme mode (dark / light / system).
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    final value = mode == ThemeMode.light
+        ? 'light'
+        : mode == ThemeMode.system
+            ? 'system'
+            : 'dark';
+    await _localStorage.saveThemeMode(value);
+  }
 
   String get backendUrl => _apiClient.baseUrl;
   bool get isConnected => _isConnected;
@@ -87,7 +117,8 @@ class SettingsViewModel extends ChangeNotifier {
       final dir = await getTemporaryDirectory();
       if (!await dir.exists()) return 0;
       var total = 0;
-      await for (final entity in dir.list(recursive: true, followLinks: false)) {
+      await for (final entity
+          in dir.list(recursive: true, followLinks: false)) {
         if (entity is File) {
           try {
             total += await entity.length();

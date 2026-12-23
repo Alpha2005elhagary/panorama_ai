@@ -30,7 +30,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("panorama-api")
 
-API_VERSION = "2.0.0"
+API_VERSION = "2.1.0"
 app = FastAPI(title="Panorama Stitching Integration API", version=API_VERSION)
 
 # Max upload size per image (MB), max images per request and max history records.
@@ -116,7 +116,7 @@ def count_keypoints(image) -> int:
 
 def _resize_for_resolution(images, resolution: str):
     """Downscale input frames according to the selected output resolution."""
-    limits = {"original": 2600, "balanced1080p": 1920, "fastPreview": 1280}
+    limits = {"original": 3200, "balanced1080p": 2160, "fastPreview": 1280}
     max_side = limits.get(resolution, 2600)
     if max_side is None:
         return images
@@ -132,105 +132,142 @@ def _resize_for_resolution(images, resolution: str):
     return resized
 
 
-def _stitch_affine_pair(images):
-    """Fallback for two frames using an affine transform + feather blend."""
-    if len(images) != 2:
-        return None
-    img1, img2 = images
-    gray1 = cv2.cvtColor(img1, cv2.COLOR_BGR2GRAY)
-    gray2 = cv2.cvtColor(img2, cv2.COLOR_BGR2GRAY)
-    orb = cv2.ORB_create(nfeatures=5000)
-    kp1, des1 = orb.detectAndCompute(gray1, None)
-    kp2, des2 = orb.detectAndCompute(gray2, None)
-    if des1 is None or des2 is None or len(kp1) < 8 or len(kp2) < 8:
-        return None
-    matcher = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
-    matches = sorted(matcher.match(des1, des2), key=lambda m: m.distance)[:200]
-    if len(matches) < 8:
-        return None
-    pts1 = np.float32([kp1[m.queryIdx].pt for m in matches])
-    pts2 = np.float32([kp2[m.trainIdx].pt for m in matches])
-    affine, inliers = cv2.estimateAffinePartial2D(
-        pts2, pts1, method=cv2.RANSAC, ransacReprojThreshold=4.0
+def _stitch_pair_notebook(img1_bgr, img2_bgr):
+    """Stitch one overlapping pair with the exact CV-lab notebook logic.
+
+    Pipeline (same as Untitled22 (1).ipynb):
+      grayscale -> SIFT keypoints/descriptors -> BFMatcher (NORM_L2, knn k=2)
+      -> Lowe ratio test 0.75 -> RANSAC homography (threshold 5.0)
+      -> inverse homography + translation -> warpPerspective (INTER_LINEAR)
+      -> overwrite warped s1 pixels on top of s2 canvas.
+    """
+    img1_gray = cv2.cvtColor(img1_bgr, cv2.COLOR_BGR2GRAY)
+    img2_gray = cv2.cvtColor(img2_bgr, cv2.COLOR_BGR2GRAY)
+
+    sift = cv2.SIFT_create()
+    kp1, des1 = sift.detectAndCompute(img1_gray, None)
+    kp2, des2 = sift.detectAndCompute(img2_gray, None)
+    if des1 is None or des2 is None or len(kp1) < 4 or len(kp2) < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="Not enough SIFT features in the frames. Use sharper overlapping photos.",
+        )
+
+    bf = cv2.BFMatcher(cv2.NORM_L2, crossCheck=False)
+    raw_matches = bf.knnMatch(des1, des2, k=2)
+    good_matches = []
+    for pair in raw_matches:
+        if len(pair) == 2 and pair[0].distance < 0.75 * pair[1].distance:
+            good_matches.append(pair[0])
+    if len(good_matches) < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="Not enough matching features. Make sure the photos overlap.",
+        )
+    good_matches = sorted(good_matches, key=lambda x: x.distance)
+
+    src_pts = np.float32([kp1[m.queryIdx].pt for m in good_matches]).reshape(-1, 1, 2)
+    dst_pts = np.float32([kp2[m.trainIdx].pt for m in good_matches]).reshape(-1, 1, 2)
+    H, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, ransacReprojThreshold=5.0)
+    if H is None or mask is None or not np.all(np.isfinite(H)):
+        raise HTTPException(
+            status_code=422,
+            detail="Homography estimation failed. Use photos with more overlap.",
+        )
+    inlier_mask = mask.ravel().astype(bool)
+    n_inliers = int(inlier_mask.sum())
+    n_outliers = int(len(inlier_mask) - n_inliers)
+    if n_inliers < 4:
+        raise HTTPException(
+            status_code=422,
+            detail="RANSAC found too few inliers. Use photos with more overlap.",
+        )
+
+    # Inverse homography (np.linalg.inv(H) is used by the notebook before warping).
+    H_inv = np.linalg.inv(H)
+    _ = H_inv
+
+    h1, w1 = img1_bgr.shape[:2]
+    h2, w2 = img2_bgr.shape[:2]
+    corners_s1 = np.float32([[0, 0], [w1, 0], [w1, h1], [0, h1]]).reshape(-1, 1, 2)
+    warped_corners = cv2.perspectiveTransform(corners_s1, H).reshape(-1, 2)
+    all_corners = np.vstack([
+        warped_corners,
+        np.float32([[0, 0], [w2, 0], [w2, h2], [0, h2]]),
+    ])
+    x_min, y_min = np.floor(all_corners.min(axis=0)).astype(int) - 10
+    x_max, y_max = np.ceil(all_corners.max(axis=0)).astype(int) + 10
+    canvas_w = int(x_max - x_min)
+    canvas_h = int(y_max - y_min)
+    if canvas_w <= 0 or canvas_h <= 0 or canvas_w * canvas_h > 80_000_000:
+        raise HTTPException(
+            status_code=422,
+            detail="Homography produced an invalid panorama size.",
+        )
+
+    T = np.array([[1, 0, -x_min], [0, 1, -y_min], [0, 0, 1]], dtype=np.float64)
+    warped_s1 = cv2.warpPerspective(
+        img1_bgr,
+        T @ H,
+        (canvas_w, canvas_h),
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=(0, 0, 0),
     )
-    if affine is None or inliers is None or int(inliers.sum()) < 8:
-        return None
-    h2, w2 = img2.shape[:2]
-    corners = np.float32([[0, 0], [w2, 0], [w2, h2], [0, h2]]).reshape(-1, 1, 2)
-    warped_corners = cv2.transform(corners, affine).reshape(-1, 2)
-    h1, w1 = img1.shape[:2]
-    all_corners = np.vstack(
-        [warped_corners, np.float32([[0, 0], [w1, 0], [w1, h1], [0, h1]])]
+    canvas_s2 = np.zeros((canvas_h, canvas_w, 3), dtype=np.uint8)
+    canvas_s2[-y_min : -y_min + h2, -x_min : -x_min + w2] = img2_bgr
+
+    warped_mask = cv2.cvtColor(warped_s1, cv2.COLOR_BGR2GRAY) > 0
+    panorama = canvas_s2.copy()
+    panorama[warped_mask] = warped_s1[warped_mask]
+
+    total_pixels = canvas_h * canvas_w
+    s2_pixels = np.count_nonzero(cv2.cvtColor(canvas_s2, cv2.COLOR_BGR2GRAY))
+    warped_pixels = np.count_nonzero(warped_mask)
+    overlap_pixels = np.count_nonzero(
+        warped_mask & (cv2.cvtColor(canvas_s2, cv2.COLOR_BGR2GRAY) > 0)
     )
-    min_x, min_y = np.floor(all_corners.min(axis=0)).astype(int)
-    max_x, max_y = np.ceil(all_corners.max(axis=0)).astype(int)
-    shift = np.array([[1, 0, -min_x], [0, 1, -min_y]], dtype=np.float64)
-    out_w, out_h = int(max_x - min_x), int(max_y - min_y)
-    if out_w <= 0 or out_h <= 0 or out_w * out_h > 60_000_000:
-        return None
-    affine_canvas = np.vstack([affine, [0, 0, 1]])
-    affine_canvas = np.vstack([shift, [0, 0, 1]]) @ affine_canvas
-    matrix = affine_canvas[:2]
-    warped2 = cv2.warpAffine(
-        img2, matrix, (out_w, out_h), flags=cv2.INTER_LINEAR
-    )
-    mask2 = cv2.warpAffine(
-        np.full((h2, w2), 255, dtype=np.uint8),
-        matrix,
-        (out_w, out_h),
-        flags=cv2.INTER_NEAREST,
-    )
-    canvas_mask = np.zeros((out_h, out_w), dtype=np.uint8)
-    canvas_mask[-min_y : -min_y + h1, -min_x : -min_x + w1] = 255
-    canvas = np.zeros((out_h, out_w, 3), dtype=np.uint8)
-    canvas[-min_y : -min_y + h1, -min_x : -min_x + w1] = img1
-    both = (canvas_mask > 0) & (mask2 > 0)
-    only2 = (canvas_mask == 0) & (mask2 > 0)
-    canvas[only2] = warped2[only2]
-    if both.any():
-        blended = (
-            canvas[both].astype(np.uint16) + warped2[both].astype(np.uint16)
-        ) // 2
-        canvas[both] = blended.astype(np.uint8)
-    return canvas
-
-
-def stitch_images_cv(images, mode: str):
-    """Stitch frames with OpenCV Stitcher; returns panorama or raises."""
-    if mode == "openCvScans":
-        stitcher = cv2.Stitcher.create(cv2.Stitcher_SCANS)
-    else:
-        stitcher = cv2.Stitcher.create(cv2.Stitcher_PANORAMA)
-    started = time.perf_counter()
-    status, panorama = stitcher.stitch(images)
-    if status == cv2.Stitcher_OK and panorama is not None:
-        return panorama, time.perf_counter() - started
-
-    if mode == "affine":
-        panorama = _stitch_affine_pair(images)
-        if panorama is not None:
-            return panorama, time.perf_counter() - started
-
-    # Retry with the SCANS stitcher, which handles flatter or multi-frame
-    # captures better when the panorama stitcher cannot find enough overlap.
-    if mode != "openCvScans":
-        try:
-            scan_stitcher = cv2.Stitcher.create(cv2.Stitcher_SCANS)
-            scan_status, scan_panorama = scan_stitcher.stitch(images)
-            if scan_status == cv2.Stitcher_OK and scan_panorama is not None:
-                return scan_panorama, time.perf_counter() - started
-        except cv2.error:
-            pass
-
-    error_messages = {
-        cv2.Stitcher_ERR_NEED_MORE_IMGS: "Need more images (frames do not overlap enough)",
-        cv2.Stitcher_ERR_HOMOGRAPHY_EST_FAIL: "Homography estimation failed. Use photos with more overlap.",
-        cv2.Stitcher_ERR_CAMERA_PARAMS_ADJUST_FAIL: "Camera parameters adjustment failed",
+    metrics = {
+        "keypoints1": int(len(kp1)),
+        "keypoints2": int(len(kp2)),
+        "raw_matches": int(len(raw_matches)),
+        "good_matches": int(len(good_matches)),
+        "inliers": n_inliers,
+        "outliers": n_outliers,
+        "canvas_width": canvas_w,
+        "canvas_height": canvas_h,
+        "s2_coverage_percent": float(round(100 * s2_pixels / total_pixels, 2)),
+        "warped_coverage_percent": float(round(100 * warped_pixels / total_pixels, 2)),
+        "overlap_percent": float(round(100 * overlap_pixels / total_pixels, 2)),
+        "homography": [[float(round(v, 6)) for v in row] for row in H],
     }
-    raise HTTPException(
-        status_code=422,
-        detail=error_messages.get(status, f"Stitching failed with status {status}"),
-    )
+    return panorama, metrics
+
+
+def stitch_images_notebook(images):
+    """Stitch 2+ frames using the notebook SIFT + RANSAC + inverse warp logic."""
+    started = time.perf_counter()
+    metrics_list = []
+    if len(images) == 2:
+        panorama, m = _stitch_pair_notebook(images[0], images[1])
+        metrics_list.append(m)
+    else:
+        panorama = images[0]
+        for next_frame in images[1:]:
+            panorama, m = _stitch_pair_notebook(panorama, next_frame)
+            metrics_list.append(m)
+
+    aggregated = {
+        "keypoints": sum(m["keypoints1"] + m["keypoints2"] for m in metrics_list),
+        "raw_matches": sum(m["raw_matches"] for m in metrics_list),
+        "good_matches": sum(m["good_matches"] for m in metrics_list),
+        "inliers": sum(m["inliers"] for m in metrics_list),
+        "outliers": sum(m["outliers"] for m in metrics_list),
+        "overlap_percent": metrics_list[-1]["overlap_percent"],
+        "homography": metrics_list[-1]["homography"],
+        "pairs": metrics_list,
+    }
+    return panorama, time.perf_counter() - started, aggregated
 
 
 @app.get("/")
@@ -308,7 +345,7 @@ async def stitch_images(
             loaded.append(image)
 
         frames = _resize_for_resolution(loaded, resolution)
-        panorama, elapsed = stitch_images_cv(frames, mode)
+        panorama, elapsed, metrics = stitch_images_notebook(frames)
         processing_seconds = round(elapsed, 3)
 
         panorama_filename = f"{stitch_id}_panorama.jpg"
@@ -316,7 +353,7 @@ async def stitch_images(
         cv2.imwrite(str(panorama_path), panorama)
 
         height, width = panorama.shape[:2]
-        keypoints = sum(count_keypoints(image) for image in frames)
+        keypoints = int(metrics["keypoints"])
         result_path = f"/results/{panorama_filename}"
 
         record = {
@@ -331,6 +368,14 @@ async def stitch_images(
             "width": int(width),
             "height": int(height),
             "keypoints": int(keypoints),
+            "raw_matches": int(metrics["raw_matches"]),
+            "good_matches": int(metrics["good_matches"]),
+            "inliers": int(metrics["inliers"]),
+            "outliers": int(metrics["outliers"]),
+            "overlap_percent": metrics["overlap_percent"],
+            "homography": metrics["homography"],
+            "pairs": metrics["pairs"],
+            "algorithm": "SIFT + Lowe 0.75 + RANSAC 5.0 + inverse warpPerspective (linear) overlay",
             "processing_seconds": processing_seconds,
             "frame_count": len(frames),
             "mode": mode,

@@ -117,6 +117,11 @@ class AppwriteAuthDataSource {
     );
   }
 
+  /// Updates the signed-in user's display name in Appwrite.
+  Future<models.User> updateName({required String name}) {
+    return _account.updateName(name: name);
+  }
+
   Future<void> deleteCurrentSession() async {
     await _account.deleteSession(sessionId: 'current');
   }

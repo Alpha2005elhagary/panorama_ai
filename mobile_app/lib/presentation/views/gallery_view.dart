@@ -11,7 +11,7 @@ import '../../data/models/panorama_project.dart';
 import '../viewmodels/viewmodels.dart';
 
 class GalleryView extends StatefulWidget {
-  const GalleryView({super.key});
+  GalleryView({super.key});
 
   @override
   State<GalleryView> createState() => _GalleryViewState();
@@ -19,6 +19,14 @@ class GalleryView extends StatefulWidget {
 
 class _GalleryViewState extends State<GalleryView> {
   final TextEditingController _searchCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<GalleryViewModel>().loadProjects();
+    });
+  }
 
   @override
   void dispose() {
@@ -35,19 +43,19 @@ class _GalleryViewState extends State<GalleryView> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: const Text('Delete panorama?'),
+        title: Text('Delete panorama?'),
         content: Text(
           'Remove "${project.title}" from your gallery on this device?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: Text('Delete'),
           ),
         ],
       ),
@@ -73,7 +81,7 @@ class _GalleryViewState extends State<GalleryView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      bottomNavigationBar: const PanoramaBottomNav(currentIndex: 2),
+      bottomNavigationBar: PanoramaBottomNav(currentIndex: 2),
       body: SafeArea(
         bottom: false,
         child: Consumer<GalleryViewModel>(
@@ -85,7 +93,7 @@ class _GalleryViewState extends State<GalleryView> {
               children: [
                 // Header matching history_gallery/code.html
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -103,7 +111,7 @@ class _GalleryViewState extends State<GalleryView> {
                                       fontFamily: 'JetBrains Mono',
                                     ),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Text(
                             'History & Gallery',
                             style: Theme.of(context)
@@ -121,7 +129,7 @@ class _GalleryViewState extends State<GalleryView> {
                           await galleryVM.loadProjects();
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text('Gallery refreshed'),
                               backgroundColor: AppColors.success,
                             ),
@@ -130,9 +138,9 @@ class _GalleryViewState extends State<GalleryView> {
                         style: IconButton.styleFrom(
                           backgroundColor: AppColors.surfaceContainer,
                           side: BorderSide(color: AppColors.outlineVariant),
-                          shape: const CircleBorder(),
+                          shape: CircleBorder(),
                         ),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.refresh_rounded,
                           size: 20,
                           color: AppColors.cyanNeon,
@@ -144,11 +152,11 @@ class _GalleryViewState extends State<GalleryView> {
 
                 // Search & Filter
                 Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(20),
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceContainer,
                           borderRadius: BorderRadius.circular(16),
@@ -170,7 +178,7 @@ class _GalleryViewState extends State<GalleryView> {
                                 .textTheme
                                 .bodyMedium
                                 ?.copyWith(color: AppColors.textMuted),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.search_rounded,
                               color: AppColors.textMuted,
                             ),
@@ -183,7 +191,7 @@ class _GalleryViewState extends State<GalleryView> {
                                       setState(() {});
                                       galleryVM.setQuery('');
                                     },
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.close_rounded,
                                       color: AppColors.textMuted,
                                       size: 20,
@@ -191,11 +199,11 @@ class _GalleryViewState extends State<GalleryView> {
                                   ),
                             border: InputBorder.none,
                             contentPadding:
-                                const EdgeInsets.symmetric(vertical: 14),
+                                EdgeInsets.symmetric(vertical: 14),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                       Row(
                         children: [
                           _FilterChip(
@@ -203,7 +211,7 @@ class _GalleryViewState extends State<GalleryView> {
                             isSelected: galleryVM.filter == GalleryFilter.all,
                             onTap: () => galleryVM.setFilter(GalleryFilter.all),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           _FilterChip(
                             label: 'Favorites',
                             isSelected:
@@ -211,7 +219,7 @@ class _GalleryViewState extends State<GalleryView> {
                             onTap: () =>
                                 galleryVM.setFilter(GalleryFilter.favorites),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           _FilterChip(
                             label: 'Recent',
                             isSelected:
@@ -230,7 +238,7 @@ class _GalleryViewState extends State<GalleryView> {
                   Expanded(
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        padding: EdgeInsets.symmetric(horizontal: 32),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -243,13 +251,13 @@ class _GalleryViewState extends State<GalleryView> {
                                 border:
                                     Border.all(color: AppColors.outlineVariant),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.panorama_photosphere_rounded,
                                 color: AppColors.textMuted,
                                 size: 36,
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            SizedBox(height: 20),
                             Text(
                               'No Panoramas Yet',
                               style: Theme.of(context)
@@ -257,7 +265,7 @@ class _GalleryViewState extends State<GalleryView> {
                                   .headlineMedium
                                   ?.copyWith(color: AppColors.onSurface),
                             ),
-                            const SizedBox(height: 8),
+                            SizedBox(height: 8),
                             Text(
                               'No panoramas yet. Tap below to create your first one!',
                               textAlign: TextAlign.center,
@@ -266,7 +274,7 @@ class _GalleryViewState extends State<GalleryView> {
                                   .bodyMedium
                                   ?.copyWith(color: AppColors.textSecondary),
                             ),
-                            const SizedBox(height: 24),
+                            SizedBox(height: 24),
                             DecoratedBox(
                               decoration: BoxDecoration(
                                 gradient: AppColors.primaryGradient,
@@ -276,7 +284,7 @@ class _GalleryViewState extends State<GalleryView> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.transparent,
                                   shadowColor: Colors.transparent,
-                                  padding: const EdgeInsets.symmetric(
+                                  padding: EdgeInsets.symmetric(
                                     horizontal: 24,
                                     vertical: 14,
                                   ),
@@ -285,7 +293,7 @@ class _GalleryViewState extends State<GalleryView> {
                                   ),
                                 ),
                                 onPressed: () => context.go('/studio'),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.auto_awesome_rounded,
                                   size: 18,
                                   color: AppColors.onPrimary,
@@ -299,7 +307,7 @@ class _GalleryViewState extends State<GalleryView> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 80),
+                            SizedBox(height: 80),
                           ],
                         ),
                       ),
@@ -312,10 +320,10 @@ class _GalleryViewState extends State<GalleryView> {
                       backgroundColor: AppColors.surfaceContainerHigh,
                       onRefresh: () => galleryVM.loadProjects(),
                       child: GridView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
+                        physics: AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(20, 0, 20, 112),
                         gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
+                            SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 14,
@@ -336,7 +344,7 @@ class _GalleryViewState extends State<GalleryView> {
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  duration: const Duration(seconds: 1),
+                                  duration: Duration(seconds: 1),
                                   content: Text(
                                     wasFavorite
                                         ? 'Removed from favorites'
@@ -353,7 +361,7 @@ class _GalleryViewState extends State<GalleryView> {
                               } catch (_) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
                                           'Sharing is not available on this device.'),
                                       backgroundColor: AppColors.error,
@@ -384,7 +392,7 @@ class _FilterChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _FilterChip({
+  _FilterChip({
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -395,8 +403,8 @@ class _FilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        duration: Duration(milliseconds: 180),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primary.withValues(alpha: 0.2)
@@ -425,7 +433,7 @@ class _GalleryProjectCard extends StatelessWidget {
   final VoidCallback onFavorite;
   final VoidCallback onShare;
 
-  const _GalleryProjectCard({
+  _GalleryProjectCard({
     required this.project,
     required this.onTap,
     required this.onDelete,
@@ -452,20 +460,20 @@ class _GalleryProjectCard extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(20)),
+                        BorderRadius.vertical(top: Radius.circular(20)),
                     child: ProjectImageView(
                       project: project,
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
-                      fallback: () => const ProjectImageFallback(),
+                      fallback: () => ProjectImageFallback(),
                     ),
                   ),
                   Positioned(
                     top: 10,
                     left: 10,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
@@ -492,7 +500,7 @@ class _GalleryProjectCard extends StatelessWidget {
                     child: GestureDetector(
                       onTap: onFavorite,
                       child: GlassCard(
-                        padding: const EdgeInsets.all(6),
+                        padding: EdgeInsets.all(6),
                         borderRadius: 9999,
                         child: Icon(
                           project.isFavorite
@@ -511,7 +519,7 @@ class _GalleryProjectCard extends StatelessWidget {
             ),
             // Title, metadata & more_vert menu (matching history_gallery/code.html)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+              padding: EdgeInsets.fromLTRB(12, 10, 4, 10),
               child: Row(
                 children: [
                   Expanded(
@@ -528,7 +536,7 @@ class _GalleryProjectCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 3),
+                        SizedBox(height: 3),
                         Text(
                           '${project.frameCount}f • ${project.formattedDate} • ${project.modeLabel}',
                           style:
@@ -545,7 +553,7 @@ class _GalleryProjectCard extends StatelessWidget {
                   ),
                   PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.more_vert_rounded,
                       color: AppColors.textSecondary,
                       size: 18,
@@ -570,7 +578,7 @@ class _GalleryProjectCard extends StatelessWidget {
                                   : Icons.favorite_border_rounded,
                               size: 18,
                             ),
-                            const SizedBox(width: 10),
+                            SizedBox(width: 10),
                             Text(
                               project.isFavorite
                                   ? 'Remove favorite'
@@ -579,7 +587,7 @@ class _GalleryProjectCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'share',
                         child: Row(
                           children: [
@@ -589,7 +597,7 @@ class _GalleryProjectCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
                         child: Row(
                           children: [

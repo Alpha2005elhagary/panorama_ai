@@ -14,7 +14,7 @@ class CustomTextField extends StatefulWidget {
   final bool enabled;
   final int? maxLines;
 
-  const CustomTextField({
+  CustomTextField({
     super.key,
     this.controller,
     required this.labelText,
@@ -52,12 +52,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
       validator: widget.validator,
       enabled: widget.enabled,
       maxLines: widget.maxLines,
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
+      style: TextStyle(color: AppColors.textPrimary, fontSize: 15),
       decoration: InputDecoration(
         labelText: widget.labelText,
         hintText: widget.hintText,
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 15),
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 15),
+        labelStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
         prefixIcon: widget.prefixIcon != null
             ? Icon(widget.prefixIcon, color: AppColors.cyanNeon)
             : null,
@@ -70,21 +70,21 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.glassBorder),
+          borderSide: BorderSide(color: AppColors.glassBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.electricIndigo, width: 2),
+          borderSide: BorderSide(color: AppColors.electricIndigo, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
+          borderSide: BorderSide(color: AppColors.error, width: 2),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
+          borderSide: BorderSide(color: AppColors.error, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
       ),
     );
   }

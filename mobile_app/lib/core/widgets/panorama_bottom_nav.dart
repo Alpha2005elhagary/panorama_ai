@@ -10,7 +10,7 @@ class PanoramaBottomNav extends StatelessWidget {
 
   const PanoramaBottomNav({super.key, required this.currentIndex});
 
-  static const List<BottomNavItem> _items = [
+  static final List<BottomNavItem> _items = [
     BottomNavItem(icon: Icons.home_rounded, label: 'Home'),
     BottomNavItem(icon: Icons.auto_awesome_rounded, label: 'Studio'),
     BottomNavItem(icon: Icons.photo_library_rounded, label: 'Gallery'),

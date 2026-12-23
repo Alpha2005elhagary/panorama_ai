@@ -14,7 +14,7 @@ class StitchResultDetailsView extends StatefulWidget {
   final String projectId;
   final PanoramaProject? project;
 
-  const StitchResultDetailsView({
+  StitchResultDetailsView({
     super.key,
     required this.projectId,
     this.project,
@@ -35,7 +35,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: Duration(milliseconds: 1200),
     );
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
@@ -92,7 +92,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: const Text('Panorama Details'),
+        title: Text('Panorama Details'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -106,7 +106,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
               Text('Processing: ${project.processingSeconds.toStringAsFixed(2)}s'),
               Text('Created: ${project.createdAt.toLocal()}'),
               if (project.imageUrl != null) ...[
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 SelectableText('URL: ${project.imageUrl}'),
               ],
             ],
@@ -115,7 +115,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: Text('Close'),
           ),
         ],
       ),
@@ -136,7 +136,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
           children: [
             // Contextual Header
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -144,8 +144,8 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                     onTap: () => context.canPop() ? context.pop() : context.go('/gallery'),
                     child: Row(
                       children: [
-                        const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.onSurfaceVariant, size: 20),
-                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.onSurfaceVariant, size: 20),
+                        SizedBox(width: 4),
                         Text(
                           'Studio',
                           style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -162,7 +162,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainer,
                       borderRadius: BorderRadius.circular(9999),
@@ -183,7 +183,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
             // Main Viewer & Telemetry
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
                     ScaleTransition(
@@ -197,7 +197,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.3),
                               blurRadius: 24,
-                              offset: const Offset(0, 8),
+                              offset: Offset(0, 8),
                             ),
                           ],
                         ),
@@ -212,15 +212,15 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                                     ? ProjectImageView(
                                         project: project,
                                         fit: BoxFit.cover,
-                                        fallback: () => const ProjectImageFallback(iconSize: 64),
+                                        fallback: () => ProjectImageFallback(iconSize: 64),
                                       )
-                                    : const ProjectImageFallback(iconSize: 64),
+                                    : ProjectImageFallback(iconSize: 64),
                               ),
                               Positioned(
                                 top: 12,
                                 left: 12,
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
                                     color: AppColors.background.withValues(alpha: 0.85),
                                     borderRadius: BorderRadius.circular(9999),
@@ -246,7 +246,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                                       icon: Icons.zoom_out_rounded,
                                       onTap: _zoomOut,
                                     ),
-                                    const SizedBox(width: 4),
+                                    SizedBox(width: 4),
                                     _ZoomButton(
                                       icon: Icons.zoom_in_rounded,
                                       onTap: _zoomIn,
@@ -260,11 +260,11 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
 
                     // Telemetry Details Card
                     GlassCard(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(20),
                       borderRadius: 16,
                       child: Column(
                         children: [
@@ -290,7 +290,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16),
                           Row(
                             children: [
                               Expanded(
@@ -321,7 +321,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
 
             // Bottom Action Bar
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20),
               child: Column(
                 children: [
                   SizedBox(
@@ -335,7 +335,7 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                           BoxShadow(
                             color: AppColors.primary.withValues(alpha: 0.25),
                             blurRadius: 20,
-                            offset: const Offset(0, 8),
+                            offset: Offset(0, 8),
                           ),
                         ],
                       ),
@@ -357,8 +357,8 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.download_rounded, color: AppColors.onPrimary, size: 24),
-                            const SizedBox(width: 8),
+                            Icon(Icons.download_rounded, color: AppColors.onPrimary, size: 24),
+                            SizedBox(width: 8),
                             Text(
                               'Save to Local Gallery',
                               style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -372,13 +372,13 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                     ),
                   ),
 
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
 
                   Row(
                     children: [
                       Expanded(
                         child: GlassCard(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          padding: EdgeInsets.symmetric(vertical: 16),
                           borderRadius: 16,
                           child: InkWell(
                             onTap: () => _share(project),
@@ -387,8 +387,8 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.share_rounded, color: AppColors.onSurface, size: 22),
-                                  const SizedBox(width: 8),
+                                  Icon(Icons.share_rounded, color: AppColors.onSurface, size: 22),
+                                  SizedBox(width: 8),
                                   Text(
                                     'Share',
                                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -402,10 +402,10 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12),
                       Expanded(
                         child: GlassCard(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          padding: EdgeInsets.symmetric(vertical: 16),
                           borderRadius: 16,
                           child: InkWell(
                             onTap: () => _showDetails(project),
@@ -414,8 +414,8 @@ class _StitchResultDetailsViewState extends State<StitchResultDetailsView>
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.info_outline_rounded, color: AppColors.onSurface, size: 22),
-                                  const SizedBox(width: 8),
+                                  Icon(Icons.info_outline_rounded, color: AppColors.onSurface, size: 22),
+                                  SizedBox(width: 8),
                                   Text(
                                     'View Details',
                                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -447,7 +447,7 @@ class _TelemetryItem extends StatelessWidget {
   final String value;
   final Color valueColor;
 
-  const _TelemetryItem({
+  _TelemetryItem({
     required this.label,
     required this.value,
     required this.valueColor,
@@ -464,7 +464,7 @@ class _TelemetryItem extends StatelessWidget {
             color: AppColors.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
           value,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -482,7 +482,7 @@ class _ZoomButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
 
-  const _ZoomButton({
+  _ZoomButton({
     required this.icon,
     required this.onTap,
   });

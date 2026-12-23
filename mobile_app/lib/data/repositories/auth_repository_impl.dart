@@ -106,6 +106,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<AppUser> updateName(String name) async {
+    final user = await _dataSource.updateName(name: name);
+    return _mapUser(user);
+  }
+
+  @override
   Future<void> signOut() => _dataSource.deleteCurrentSession();
 
   AppUser _mapUser(models.User user, {String? provider}) {

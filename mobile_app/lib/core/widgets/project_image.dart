@@ -15,7 +15,7 @@ class ProjectImageView extends StatelessWidget {
   final BoxFit fit;
   final Widget Function() fallback;
 
-  const ProjectImageView({
+  ProjectImageView({
     super.key,
     required this.project,
     this.width,
@@ -64,7 +64,7 @@ class ProjectImageFallback extends StatelessWidget {
   final double? height;
   final double iconSize;
 
-  const ProjectImageFallback({
+  ProjectImageFallback({
     super.key,
     this.width,
     this.height,

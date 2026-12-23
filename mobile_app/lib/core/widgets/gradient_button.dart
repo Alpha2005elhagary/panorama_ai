@@ -10,7 +10,7 @@ class GradientButton extends StatelessWidget {
   final Color? disabledColor;
   final EdgeInsetsGeometry? padding;
 
-  const GradientButton({
+  GradientButton({
     super.key,
     required this.onPressed,
     required this.child,

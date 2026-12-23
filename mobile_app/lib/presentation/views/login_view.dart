@@ -10,7 +10,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/google_icon.dart';
 
 class LoginView extends StatefulWidget {
-  const LoginView({super.key});
+  LoginView({super.key});
 
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -36,11 +36,11 @@ class _LoginViewState extends State<LoginView> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               // Branded Header
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,7 +50,7 @@ class _LoginViewState extends State<LoginView> {
                     height: 48,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [AppColors.primary, AppColors.primaryContainer],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -60,22 +60,22 @@ class _LoginViewState extends State<LoginView> {
                         BoxShadow(
                           color: AppColors.primary.withValues(alpha: 0.25),
                           blurRadius: 20,
-                          offset: const Offset(0, 8),
+                          offset: Offset(0, 8),
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.panorama_photosphere_rounded,
                       size: 24,
                       color: AppColors.onPrimary,
                     ),
                   ).animate().scale(duration: 700.ms, curve: Curves.elasticOut),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   Text(
                     'Welcome Back',
                     style: Theme.of(context).textTheme.headlineLarge,
                   ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.4, end: 0),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     'Sign in to sync your stitched panoramas and custom OpenCV endpoints.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -84,7 +84,7 @@ class _LoginViewState extends State<LoginView> {
                   ).animate().fadeIn(delay: 400.ms),
                 ],
               ),
-              const Spacer(),
+              Spacer(),
               // Email Field
               _buildInputField(
                 label: 'Email Address',
@@ -93,7 +93,7 @@ class _LoginViewState extends State<LoginView> {
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
               ).animate().fadeIn(delay: 500.ms).slideX(begin: -0.2, end: 0),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               // Password Field
               _buildInputField(
                 label: 'Password',
@@ -105,7 +105,7 @@ class _LoginViewState extends State<LoginView> {
                 onToggle: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
               ).animate().fadeIn(delay: 600.ms).slideX(begin: -0.2, end: 0),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               // Forgot Password
               Align(
                 alignment: Alignment.centerRight,
@@ -123,7 +123,7 @@ class _LoginViewState extends State<LoginView> {
                   ),
                 ),
               ).animate().fadeIn(delay: 700.ms),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               // Primary Gradient Sign In Button
               _GradientButton(
                 onPressed: vm.isLoading
@@ -147,14 +147,14 @@ class _LoginViewState extends State<LoginView> {
                 label: vm.isLoading ? 'Signing In...' : 'Sign In',
                 isLoading: vm.isLoading,
               ).animate().fadeIn(delay: 800.ms).scale(),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               // Divider
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                       child: Divider(color: AppColors.outlineVariant)),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
                       'or continue with',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -162,17 +162,17 @@ class _LoginViewState extends State<LoginView> {
                           ),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                       child: Divider(color: AppColors.outlineVariant)),
                 ],
               ).animate().fadeIn(delay: 900.ms),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               // Primary Google OAuth2 CTA (Appwrite token flow)
               SizedBox(
                 width: double.infinity,
                 child: GlassCard(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   borderRadius: 16,
                   child: InkWell(
                     onTap: vm.isAuthorizing
@@ -197,7 +197,7 @@ class _LoginViewState extends State<LoginView> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (vm.isAuthorizing)
-                            const SizedBox(
+                            SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -208,8 +208,8 @@ class _LoginViewState extends State<LoginView> {
                               ),
                             )
                           else
-                            const GoogleIcon(size: 20),
-                          const SizedBox(width: 10),
+                            GoogleIcon(size: 20),
+                          SizedBox(width: 10),
                           Text(
                             vm.isAuthorizing
                                 ? 'Signing in with Google...'
@@ -226,7 +226,7 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ).animate().fadeIn(delay: 1000.ms),
               if (AppConstants.appleSignInEnabled) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 _SocialLoginButton(
                   icon: Icons.phone_iphone,
                   label: vm.isAuthorizing
@@ -250,7 +250,7 @@ class _LoginViewState extends State<LoginView> {
                         },
                 ).animate().fadeIn(delay: 1050.ms),
               ],
-              const Spacer(),
+              Spacer(),
               // Footer Toggle
               Center(
                 child: Text.rich(
@@ -259,10 +259,10 @@ class _LoginViewState extends State<LoginView> {
                           color: AppColors.textSecondary,
                         ),
                     children: [
-                      const TextSpan(text: "Don't have an account? "),
+                      TextSpan(text: "Don't have an account? "),
                       TextSpan(
                         text: 'Sign up',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.cyanNeon,
                           fontWeight: FontWeight.w600,
                         ),
@@ -300,7 +300,7 @@ class _LoginViewState extends State<LoginView> {
                 color: AppColors.textSecondary,
               ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         TextField(
           controller: controller,
           obscureText: obscureText,
@@ -315,7 +315,7 @@ class _LoginViewState extends State<LoginView> {
                 ),
             prefixIcon: Icon(icon, color: AppColors.cyanNeon, size: 20),
             prefixIconConstraints:
-                const BoxConstraints(minWidth: 48, minHeight: 48),
+                BoxConstraints(minWidth: 48, minHeight: 48),
             suffixIcon: isPassword
                 ? IconButton(
                     icon: Icon(
@@ -338,10 +338,10 @@ class _LoginViewState extends State<LoginView> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
             contentPadding:
-                const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                EdgeInsets.symmetric(vertical: 16, horizontal: 20),
           ),
         ),
       ],
@@ -355,7 +355,7 @@ class _GradientButton extends StatelessWidget {
   final String label;
   final bool isLoading;
 
-  const _GradientButton({
+  _GradientButton({
     required this.onPressed,
     required this.icon,
     required this.label,
@@ -377,7 +377,7 @@ class _GradientButton extends StatelessWidget {
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.25),
                     blurRadius: 20,
-                    offset: const Offset(0, 8),
+                    offset: Offset(0, 8),
                   ),
                 ]
               : null,
@@ -391,7 +391,7 @@ class _GradientButton extends StatelessWidget {
           ),
           onPressed: onPressed,
           child: isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
@@ -409,7 +409,7 @@ class _GradientButton extends StatelessWidget {
                             color: AppColors.onPrimary,
                           ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Icon(icon, color: AppColors.onPrimary, size: 20),
                   ],
                 ),
@@ -424,7 +424,7 @@ class _SocialLoginButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  const _SocialLoginButton({
+  _SocialLoginButton({
     required this.icon,
     required this.label,
     required this.onPressed,
@@ -433,7 +433,7 @@ class _SocialLoginButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: EdgeInsets.symmetric(vertical: 14),
       borderRadius: 16,
       child: InkWell(
         onTap: onPressed,
@@ -443,7 +443,7 @@ class _SocialLoginButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, color: AppColors.textPrimary, size: 20),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(

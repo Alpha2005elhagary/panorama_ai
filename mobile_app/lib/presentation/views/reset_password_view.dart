@@ -7,7 +7,7 @@ import '../../core/widgets/glass_card.dart';
 import '../viewmodels/viewmodels.dart';
 
 class ResetPasswordView extends StatefulWidget {
-  const ResetPasswordView({super.key});
+  ResetPasswordView({super.key});
 
   @override
   State<ResetPasswordView> createState() => _ResetPasswordViewState();
@@ -29,7 +29,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     final password = _pwCtrl.text;
     if (password.length < 8) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Password must be at least 8 characters.'),
           backgroundColor: AppColors.error,
         ),
@@ -38,7 +38,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     }
     if (password != _confirmCtrl.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Passwords do not match.'),
           backgroundColor: AppColors.error,
         ),
@@ -50,7 +50,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     if (!mounted) return;
     if (ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Password updated. Sign in with your new password.'),
           backgroundColor: AppColors.success,
         ),
@@ -80,7 +80,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 color: AppColors.textSecondary,
               ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         TextField(
           controller: controller,
           obscureText: obscure,
@@ -92,8 +92,8 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
             hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.outline,
                 ),
-            prefixIcon: const Icon(Icons.lock, color: AppColors.cyanNeon, size: 20),
-            prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            prefixIcon: Icon(Icons.lock, color: AppColors.cyanNeon, size: 20),
+            prefixIconConstraints: BoxConstraints(minWidth: 48, minHeight: 48),
             suffixIcon: obscure
                 ? IconButton(
                     icon: Icon(
@@ -116,9 +116,9 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
             ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+            contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
           ),
         ),
       ],
@@ -134,16 +134,16 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               Text(
                 'Reset Password',
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text(
                 validLink
                     ? 'Choose a new password for your account.'
@@ -152,15 +152,15 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                       color: AppColors.textSecondary,
                     ),
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               if (!validLink)
                 GlassCard(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(20),
                   borderRadius: 18,
                   child: Column(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 36),
-                      const SizedBox(height: 12),
+                      Icon(Icons.error_outline_rounded, color: AppColors.error, size: 36),
+                      SizedBox(height: 12),
                       Text(
                         'Request a new reset link from the Forgot Password screen.',
                         textAlign: TextAlign.center,
@@ -168,7 +168,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                               color: AppColors.textSecondary,
                             ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
                         height: 52,
@@ -183,7 +183,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                             vm.clearRecovery();
                             context.go('/forgot-password');
                           },
-                          child: const Text('Request New Link'),
+                          child: Text('Request New Link'),
                         ),
                       ),
                     ],
@@ -191,9 +191,9 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 )
               else ...[
                 _field(label: 'New Password', controller: _pwCtrl),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 _field(label: 'Confirm New Password', controller: _confirmCtrl),
-                const SizedBox(height: 28),
+                SizedBox(height: 28),
                 SizedBox(
                   width: double.infinity,
                   height: 56,
@@ -213,7 +213,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                       ),
                       onPressed: vm.isLoading ? null : _submit,
                       child: vm.isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
@@ -230,14 +230,14 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Center(
                   child: TextButton(
                     onPressed: () {
                       vm.clearRecovery();
                       context.go('/login');
                     },
-                    child: const Text(
+                    child: Text(
                       'Cancel',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),

@@ -101,6 +101,13 @@ class ResetPasswordUseCase {
       );
 }
 
+class UpdateNameUseCase {
+  final AuthRepository _repository;
+  const UpdateNameUseCase(this._repository);
+
+  Future<AppUser> call(String name) => _repository.updateName(name);
+}
+
 class SignOutUseCase {
   final AuthRepository _repository;
   const SignOutUseCase(this._repository);

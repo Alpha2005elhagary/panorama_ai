@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../di/service_locator.dart';
 
 class OnboardingView extends StatefulWidget {
-  const OnboardingView({super.key});
+  OnboardingView({super.key});
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -43,7 +43,7 @@ class _OnboardingViewState extends State<OnboardingView> {
   void _nextPage() {
     if (_currentPage < _pages.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
+        duration: Duration(milliseconds: 400),
         curve: Curves.easeInOut,
       );
     } else {
@@ -62,7 +62,7 @@ class _OnboardingViewState extends State<OnboardingView> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(
             children: [
               // Top Bar with Skip
@@ -86,7 +86,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                       onPressed: _finishOnboarding,
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(9999),
                         ),
@@ -150,7 +150,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                                   top: 12,
                                   left: 12,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: AppColors.background.withValues(alpha: 0.85),
                                       borderRadius: BorderRadius.circular(9999),
@@ -168,7 +168,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: 24),
                         // Text content
                         Text(
                           page.title,
@@ -179,7 +179,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                         ).animate()
                           .fadeIn(delay: (index * 200 + 300).ms, duration: 600.ms)
                           .slideY(begin: 0.3, end: 0),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Text(
                           page.subtitle,
                           textAlign: TextAlign.center,
@@ -205,9 +205,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                     children: List.generate(_pages.length, (index) {
                       final isActive = index == _currentPage;
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
+                        duration: Duration(milliseconds: 300),
                         curve: Curves.easeInOut,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        margin: EdgeInsets.symmetric(horizontal: 4),
                         width: isActive ? 32 : 8,
                         height: 8,
                         decoration: BoxDecoration(
@@ -217,13 +217,13 @@ class _OnboardingViewState extends State<OnboardingView> {
                       );
                     }),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
                   // Next / Get Started Button
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
+                    duration: Duration(milliseconds: 300),
                     child: _currentPage == _pages.length - 1
                         ? SizedBox(
-                            key: const ValueKey('get_started'),
+                            key: ValueKey('get_started'),
                             width: double.infinity,
                             height: 56,
                             child: _GradientButton(
@@ -233,7 +233,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                             ),
                           )
                         : SizedBox(
-                            key: const ValueKey('next'),
+                            key: ValueKey('next'),
                             width: double.infinity,
                             height: 56,
                             child: _GradientButton(
@@ -259,7 +259,7 @@ class _OnboardingPage {
   final String imagePath;
   final String? badge;
 
-  const _OnboardingPage({
+  _OnboardingPage({
     required this.title,
     required this.subtitle,
     required this.imagePath,
@@ -272,7 +272,7 @@ class _GradientButton extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _GradientButton({
+  _GradientButton({
     required this.onPressed,
     required this.icon,
     required this.label,
@@ -288,7 +288,7 @@ class _GradientButton extends StatelessWidget {
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.25),
             blurRadius: 20,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
         ],
       ),
@@ -308,7 +308,7 @@ class _GradientButton extends StatelessWidget {
                 color: AppColors.onPrimary,
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Icon(icon, color: AppColors.onPrimary, size: 20),
           ],
         ),

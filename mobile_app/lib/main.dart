@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:panorama_mobile_app/presentation/viewmodels/viewmodels.dart';
 
 import 'package:panorama_mobile_app/core/services/deep_link_handler.dart';
+import 'package:panorama_mobile_app/core/services/notification_service.dart';
 import 'package:panorama_mobile_app/core/theme/app_colors.dart';
 import 'package:panorama_mobile_app/di/service_locator.dart';
 import 'package:panorama_mobile_app/superwall_setup.dart';
@@ -17,6 +19,9 @@ void main() async {
 
   // Start listening for Appwrite OAuth2 callback deep links
   await DeepLinkHandler.instance.init();
+
+  // Initialize local notifications (works even while app is open)
+  await NotificationService.instance.init();
 
   // Configure Superwall analytics (stays off without a public key)
   configureSuperwall();
@@ -37,123 +42,196 @@ void main() async {
   );
 }
 
-class PanoramaApp extends StatelessWidget {
+class PanoramaApp extends StatefulWidget {
   final GoRouter router;
 
   const PanoramaApp({super.key, required this.router});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'PANORAMA AI',
-      debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppColors.background,
-        primaryColor: AppColors.primary,
-        colorScheme: const ColorScheme.dark(
-          primary: AppColors.primary,
-          secondary: AppColors.cyanNeon,
-          surface: AppColors.onyx,
-          error: AppColors.error,
-          onSurface: AppColors.onSurface,
-          onSurfaceVariant: AppColors.onSurfaceVariant,
-          outline: AppColors.outline,
-          outlineVariant: AppColors.outlineVariant,
+  State<PanoramaApp> createState() => _PanoramaAppState();
+}
+
+class _PanoramaAppState extends State<PanoramaApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
+
+  bool _isDarkFor(ThemeMode mode) {
+    if (mode == ThemeMode.dark) return true;
+    if (mode == ThemeMode.light) return false;
+    final brightness =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    return brightness == Brightness.dark;
+  }
+
+  ThemeData _buildTheme(Brightness brightness) {
+    final baseText = GoogleFonts.interTextTheme(
+      TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 36,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.75,
+          height: 42 / 36,
         ),
-        useMaterial3: true,
-        textTheme: GoogleFonts.interTextTheme(
-          const TextTheme(
-            displayLarge: TextStyle(
-              fontSize: 36,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.75,
-              height: 42 / 36,
-            ),
-            displayMedium: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-              height: 34 / 28,
-            ),
-            headlineLarge: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.35,
-              height: 30 / 24,
-            ),
-            headlineMedium: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.25,
-              height: 26 / 20,
-            ),
-            titleMedium: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0,
-              height: 22 / 16,
-            ),
-            bodyMedium: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              letterSpacing: 0,
-              height: 20 / 14,
-            ),
-            bodySmall: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
-              letterSpacing: 0.1,
-              height: 16 / 12,
-            ),
-            labelLarge: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.1,
-              height: 20 / 14,
-            ),
-            labelSmall: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.6,
-              height: 14 / 12,
-            ),
-          ),
-        ).copyWith(
-          displayLarge: GoogleFonts.plusJakartaSans(
-            fontSize: 36,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.75,
-            height: 42 / 36,
-          ),
-          displayMedium: GoogleFonts.plusJakartaSans(
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
-            height: 34 / 28,
-          ),
-          headlineLarge: GoogleFonts.plusJakartaSans(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.35,
-            height: 30 / 24,
-          ),
-          headlineMedium: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.25,
-            height: 26 / 20,
-          ),
-          titleMedium: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0,
-            height: 22 / 16,
-          ),
+        displayMedium: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+          height: 34 / 28,
+        ),
+        headlineLarge: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.35,
+          height: 30 / 24,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.25,
+          height: 26 / 20,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0,
+          height: 22 / 16,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          letterSpacing: 0,
+          height: 20 / 14,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          letterSpacing: 0.1,
+          height: 16 / 12,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
+          height: 20 / 14,
+        ),
+        labelSmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
+          height: 14 / 12,
         ),
       ),
-      routerConfig: router,
+    ).copyWith(
+      displayLarge: GoogleFonts.plusJakartaSans(
+        fontSize: 36,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.75,
+        height: 42 / 36,
+      ),
+      displayMedium: GoogleFonts.plusJakartaSans(
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        height: 34 / 28,
+      ),
+      headlineLarge: GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.35,
+        height: 30 / 24,
+      ),
+      headlineMedium: GoogleFonts.plusJakartaSans(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.25,
+        height: 26 / 20,
+      ),
+      titleMedium: GoogleFonts.plusJakartaSans(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+        height: 22 / 16,
+      ),
+    );
+
+    final colorScheme = brightness == Brightness.dark
+        ? ColorScheme.dark(
+            primary: AppColors.primary,
+            secondary: AppColors.cyanNeon,
+            surface: AppColors.onyx,
+            error: AppColors.error,
+            onSurface: AppColors.onSurface,
+            onSurfaceVariant: AppColors.onSurfaceVariant,
+            outline: AppColors.outline,
+            outlineVariant: AppColors.outlineVariant,
+          )
+        : ColorScheme.light(
+            primary: AppColors.primary,
+            secondary: AppColors.cyanNeon,
+            surface: AppColors.onyx,
+            error: AppColors.error,
+            onSurface: AppColors.onSurface,
+            onSurfaceVariant: AppColors.onSurfaceVariant,
+            outline: AppColors.outline,
+            outlineVariant: AppColors.outlineVariant,
+          );
+
+    return ThemeData(
+      brightness: brightness,
+      scaffoldBackgroundColor: AppColors.background,
+      primaryColor: AppColors.primary,
+      colorScheme: colorScheme,
+      useMaterial3: true,
+      textTheme: baseText,
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surfaceContainerHigh,
+        titleTextStyle: baseText.titleMedium?.copyWith(
+          color: AppColors.onSurface,
+          fontWeight: FontWeight.w700,
+          fontSize: 18,
+        ),
+        contentTextStyle: baseText.bodyMedium?.copyWith(
+          color: AppColors.onSurfaceVariant,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.surfaceContainer,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SettingsViewModel>(
+      builder: (context, settings, child) {
+        final isDark = _isDarkFor(settings.themeMode);
+        AppColors.setDark(isDark);
+        final brightness = isDark ? Brightness.dark : Brightness.light;
+        final theme = _buildTheme(brightness);
+
+        return MaterialApp.router(
+          title: 'PANORAMA AI',
+          debugShowCheckedModeBanner: false,
+          theme: theme,
+          darkTheme: theme,
+          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+          routerConfig: widget.router,
+        );
+      },
     );
   }
 }

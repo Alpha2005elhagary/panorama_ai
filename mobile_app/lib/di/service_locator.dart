@@ -41,6 +41,7 @@ class ServiceLocator {
   static late final RequestPasswordResetUseCase requestPasswordResetUseCase;
   static late final ResetPasswordUseCase resetPasswordUseCase;
   static late final SignOutUseCase signOutUseCase;
+  static late final UpdateNameUseCase updateNameUseCase;
 
   static late final GetProjectsUseCase getProjectsUseCase;
   static late final AddProjectUseCase addProjectUseCase;
@@ -101,6 +102,7 @@ class ServiceLocator {
         RequestPasswordResetUseCase(authRepository);
     resetPasswordUseCase = ResetPasswordUseCase(authRepository);
     signOutUseCase = SignOutUseCase(authRepository);
+    updateNameUseCase = UpdateNameUseCase(authRepository);
 
     // Use cases - Panorama
     getProjectsUseCase = GetProjectsUseCase(panoramaRepository);
@@ -122,6 +124,8 @@ class ServiceLocator {
       requestPasswordReset: requestPasswordResetUseCase,
       resetPassword: resetPasswordUseCase,
       signOutUseCase: signOutUseCase,
+      updateNameUseCase: updateNameUseCase,
+      localStorage: localStorage,
     );
     authViewModel.attachToDeepLinks();
 

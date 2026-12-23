@@ -32,52 +32,52 @@ class AppRouter {
         GoRoute(
           path: '/',
           name: 'splash',
-          builder: (context, state) => const SplashView(),
+          builder: (context, state) => SplashView(),
         ),
         GoRoute(
           path: '/onboarding',
           name: 'onboarding',
-          builder: (context, state) => const OnboardingView(),
+          builder: (context, state) => OnboardingView(),
         ),
         GoRoute(
           path: '/login',
           name: 'login',
-          builder: (context, state) => const LoginView(),
+          builder: (context, state) => LoginView(),
         ),
         GoRoute(
           path: '/register',
           name: 'register',
-          builder: (context, state) => const RegisterView(),
+          builder: (context, state) => RegisterView(),
         ),
         GoRoute(
           path: '/forgot-password',
           name: 'forgot-password',
-          builder: (context, state) => const ForgotPasswordView(),
+          builder: (context, state) => ForgotPasswordView(),
         ),
         GoRoute(
           path: '/reset-password',
           name: 'reset-password',
-          builder: (context, state) => const ResetPasswordView(),
+          builder: (context, state) => ResetPasswordView(),
         ),
         GoRoute(
           path: '/home',
           name: 'home',
-          builder: (context, state) => const HomeDashboardView(),
+          builder: (context, state) => HomeDashboardView(),
         ),
         GoRoute(
           path: '/studio',
           name: 'studio',
-          builder: (context, state) => const StitchStudioView(),
+          builder: (context, state) => StitchStudioView(),
         ),
         GoRoute(
           path: '/gallery',
           name: 'gallery',
-          builder: (context, state) => const GalleryView(),
+          builder: (context, state) => GalleryView(),
         ),
         GoRoute(
           path: '/settings',
           name: 'settings',
-          builder: (context, state) => const ProfileSettingsView(),
+          builder: (context, state) => ProfileSettingsView(),
         ),
         GoRoute(
           path: '/result/:projectId',

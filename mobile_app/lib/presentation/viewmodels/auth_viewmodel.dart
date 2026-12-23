@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/services/deep_link_handler.dart';
+import '../../core/storage/local_storage_service.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/usecases/auth_usecases.dart';
 
@@ -33,6 +34,8 @@ class AuthViewModel extends ChangeNotifier {
   final RequestPasswordResetUseCase _requestPasswordReset;
   final ResetPasswordUseCase _resetPassword;
   final SignOutUseCase _signOutUseCase;
+  final UpdateNameUseCase _updateNameUseCase;
+  final LocalStorageService _localStorage;
 
   AppUser? _user;
   bool _isLoading = false;
@@ -57,6 +60,8 @@ class AuthViewModel extends ChangeNotifier {
     required RequestPasswordResetUseCase requestPasswordReset,
     required ResetPasswordUseCase resetPassword,
     required SignOutUseCase signOutUseCase,
+    required UpdateNameUseCase updateNameUseCase,
+    required LocalStorageService localStorage,
   })  : _getCurrentUser = getCurrentUser,
         _createGoogleOAuthToken = createGoogleOAuthToken,
         _createAppleOAuthToken = createAppleOAuthToken,
@@ -65,7 +70,9 @@ class AuthViewModel extends ChangeNotifier {
         _signUpWithEmail = signUpWithEmail,
         _requestPasswordReset = requestPasswordReset,
         _resetPassword = resetPassword,
-        _signOutUseCase = signOutUseCase {
+        _signOutUseCase = signOutUseCase,
+        _updateNameUseCase = updateNameUseCase,
+        _localStorage = localStorage {
     unawaited(checkAuth());
   }
 
@@ -93,8 +100,9 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     final current = await _getCurrentUser();
-    _user = current;
-    _status = current != null ? AuthStatus.authenticated : AuthStatus.signedOut;
+    final savedAvatar = _localStorage.getAvatarPath();
+    _user = current?.copyWith(avatarPath: savedAvatar);
+    _status = _user != null ? AuthStatus.authenticated : AuthStatus.signedOut;
     _errorMessage = null;
     notifyListeners();
   }
@@ -337,6 +345,42 @@ class AuthViewModel extends ChangeNotifier {
     _recoveryUserId = null;
     _recoverySecret = null;
     notifyListeners();
+  }
+
+  /// Updates the profile display name (Appwrite) and refreshes the user.
+  Future<bool> updateProfileName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      _errorMessage = 'Name cannot be empty.';
+      notifyListeners();
+      return false;
+    }
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final updated = await _updateNameUseCase(trimmed);
+      _user = updated.copyWith(avatarPath: _user?.avatarPath);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = _describe(e);
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Saves a local avatar image path (or clears it with null).
+  Future<void> updateProfileAvatar(String? path) async {
+    await _localStorage.saveAvatarPath(path);
+    if (_user != null) {
+      _user = path == null || path.isEmpty
+          ? _user!.copyWith(clearAvatar: true)
+          : _user!.copyWith(avatarPath: path);
+      notifyListeners();
+    }
   }
 
   Future<void> signOut() async {

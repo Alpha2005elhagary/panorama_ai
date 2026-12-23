@@ -1,15 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/viewmodels.dart';
 import '../../core/theme/app_colors.dart';
+import '../../domain/entities/entities.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/panorama_bottom_nav.dart';
 
 class ProfileSettingsView extends StatefulWidget {
-  const ProfileSettingsView({super.key});
+  ProfileSettingsView({super.key});
 
   @override
   State<ProfileSettingsView> createState() => _ProfileSettingsViewState();
@@ -18,6 +23,7 @@ class ProfileSettingsView extends StatefulWidget {
 class _ProfileSettingsViewState extends State<ProfileSettingsView> {
   final TextEditingController _urlCtrl = TextEditingController();
   String _appVersion = 'v2.5.0';
+  bool _showDeveloperOptions = false;
 
   @override
   void initState() {
@@ -67,19 +73,19 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: const Text('Clear cached files?'),
+        title: Text('Clear cached files?'),
         content: Text(
           'Removes ${vm.cacheSizeLabel} of temporary files and image cache. Your saved panoramas stay on this device.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Clear'),
+            child: Text('Clear'),
           ),
         ],
       ),
@@ -108,19 +114,19 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: const Text('Clear stitch history?'),
-        content: const Text(
+        title: Text('Clear stitch history?'),
+        content: Text(
           'This removes all stitch records from the local database. Your saved gallery panoramas stay on this device.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Clear'),
+            child: Text('Clear'),
           ),
         ],
       ),
@@ -136,7 +142,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
@@ -145,7 +151,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
             final history = settings.history;
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +166,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
@@ -186,14 +192,14 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                   ),
                         ),
                         if (history.isNotEmpty) ...[
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           IconButton(
                             tooltip: 'Clear all history',
                             onPressed: () async {
                               Navigator.of(sheetContext).pop();
                               await _confirmClearHistory();
                             },
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_sweep_rounded,
                               color: AppColors.error,
                               size: 22,
@@ -202,10 +208,10 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     if (history.isEmpty)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        padding: EdgeInsets.symmetric(vertical: 24),
                         child: Center(
                           child: Text(
                             'No stitch history yet. Stitch frames in the Studio to see them here.',
@@ -257,7 +263,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                       AppColors.primary.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.history_rounded,
                                   color: AppColors.primary,
                                   size: 20,
@@ -293,7 +299,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                         if (!mounted) return;
                                         _showSnack('History record deleted');
                                       },
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.close_rounded,
                                         color: AppColors.textMuted,
                                         size: 18,
@@ -319,12 +325,12 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,38 +342,38 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                       fontWeight: FontWeight.w700,
                     ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 'SQLite database stored on this device',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _StorageRow(
                 icon: Icons.folder_special_rounded,
                 label: 'Saved panoramas',
                 value: '${settings.projectCount} projects',
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               _StorageRow(
                 icon: Icons.history_rounded,
                 label: 'Stitch history',
                 value: '${settings.historyCount} records',
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               _StorageRow(
                 icon: Icons.image_rounded,
                 label: 'Panorama image files',
                 value: settings.imageSizeLabel,
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               _StorageRow(
                 icon: Icons.storage_rounded,
                 label: 'Database file size',
                 value: settings.databaseSizeLabel,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
@@ -376,7 +382,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                     context.read<SettingsViewModel>().refreshStorage();
                     if (mounted) _showSnack('Storage stats refreshed');
                   },
-                  child: const Text('Refresh Stats'),
+                  child: Text('Refresh Stats'),
                 ),
               ),
             ],
@@ -386,24 +392,279 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
     );
   }
 
+  Widget _avatarFallback(double size) {
+    return Container(
+      color: AppColors.surfaceContainer,
+      child: Icon(
+        Icons.person,
+        size: size * 0.49,
+        color: AppColors.onSurfaceVariant,
+      ),
+    );
+  }
+
+  Widget _buildAvatarImage(AppUser? user, double size) {
+    final avatarPath = user?.avatarPath;
+    if (avatarPath != null &&
+        avatarPath.isNotEmpty &&
+        File(avatarPath).existsSync()) {
+      return Image.file(
+        File(avatarPath),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stack) => _avatarFallback(size),
+      );
+    }
+    if (user?.photoUrl != null && user!.photoUrl!.isNotEmpty) {
+      return Image.network(
+        user.photoUrl!,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stack) => _avatarFallback(size),
+      );
+    }
+    return Image.asset(
+      'assets/images/profile_avatar.png',
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stack) => _avatarFallback(size),
+    );
+  }
+
+  Future<void> _editProfile() async {
+    final authVM = context.read<AuthViewModel>();
+    final nameCtrl = TextEditingController(text: authVM.user?.name ?? '');
+    String? avatarPath = authVM.user?.avatarPath;
+    bool saving = false;
+    String? error;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            Future<void> pickPhoto() async {
+              final picker = ImagePicker();
+              final picked = await picker.pickImage(
+                source: ImageSource.gallery,
+                imageQuality: 90,
+                maxWidth: 1200,
+              );
+              if (picked == null) return;
+              final dir = await getApplicationDocumentsDirectory();
+              final dest = File('${dir.path}/profile_avatar.jpg');
+              await File(picked.path).copy(dest.path);
+              setSheetState(() => avatarPath = dest.path);
+            }
+
+            Future<void> save() async {
+              if (nameCtrl.text.trim().isEmpty) {
+                setSheetState(() => error = 'Name cannot be empty.');
+                return;
+              }
+              setSheetState(() {
+                saving = true;
+                error = null;
+              });
+              final ok = await authVM.updateProfileName(nameCtrl.text);
+              if (ok) {
+                await authVM.updateProfileAvatar(avatarPath);
+              }
+              if (!sheetContext.mounted) return;
+              if (ok) {
+                Navigator.of(sheetContext).pop();
+                _showSnack('Profile updated');
+                return;
+              }
+              setSheetState(() {
+                saving = false;
+                error = authVM.errorMessage ?? 'Could not update profile.';
+              });
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.outlineVariant,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Edit Profile',
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
+                    ),
+                    SizedBox(height: 20),
+                    Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        Container(
+                          width: 104,
+                          height: 104,
+                          padding: EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [AppColors.primary, AppColors.cyanNeon],
+                            ),
+                          ),
+                          child: ClipOval(
+                            child: avatarPath != null &&
+                                    avatarPath!.isNotEmpty &&
+                                    File(avatarPath!).existsSync()
+                                ? Image.file(
+                                    File(avatarPath!),
+                                    width: 98,
+                                    height: 98,
+                                    fit: BoxFit.cover,
+                                  )
+                                : _buildAvatarImage(
+                                    authVM.user?.copyWith(clearAvatar: true),
+                                    98,
+                                  ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: pickPhoto,
+                          child: Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.surfaceContainer,
+                                width: 2,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.camera_alt_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    TextButton(
+                      onPressed: pickPhoto,
+                      child: Text('Change Photo'),
+                    ),
+                    if (avatarPath != null && avatarPath!.isNotEmpty)
+                      TextButton(
+                        onPressed: () => setSheetState(() => avatarPath = null),
+                        child: Text(
+                          'Remove Photo',
+                          style: TextStyle(color: AppColors.error),
+                        ),
+                      ),
+                    SizedBox(height: 8),
+                    TextField(
+                      controller: nameCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: 'Display name',
+                        prefixIcon: Icon(Icons.person_outline_rounded),
+                        filled: true,
+                        fillColor: AppColors.surfaceContainerHigh,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(
+                            color: AppColors.outlineVariant,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(
+                            color: AppColors.outlineVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (error != null) ...[
+                      SizedBox(height: 10),
+                      Text(
+                        error!,
+                        style: TextStyle(color: AppColors.error, fontSize: 12),
+                      ),
+                    ],
+                    SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: saving ? null : save,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: saving
+                            ? SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text('Save Changes'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    nameCtrl.dispose();
+  }
+
   Future<void> _signOut() async {
     final authVM = context.read<AuthViewModel>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: const Text('Sign out?'),
-        content:
-            const Text('You will need to sign in again to sync your account.'),
+        title: Text('Sign out?'),
+        content: Text('You will need to sign in again to sync your account.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Sign Out'),
+            child: Text('Sign Out'),
           ),
         ],
       ),
@@ -418,7 +679,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      bottomNavigationBar: const PanoramaBottomNav(currentIndex: 3),
+      bottomNavigationBar: PanoramaBottomNav(currentIndex: 3),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -428,82 +689,88 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
             await context.read<SettingsViewModel>().refresh();
           },
           child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     Consumer<AuthViewModel>(
                       builder: (context, authVM, child) {
-                        return Container(
-                          width: 96,
-                          height: 96,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [AppColors.primary, AppColors.cyanNeon],
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.4),
-                                blurRadius: 30,
-                                spreadRadius: 4,
+                        return GestureDetector(
+                          onTap: _editProfile,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 96,
+                                height: 96,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      AppColors.primary,
+                                      AppColors.cyanNeon
+                                    ],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.4),
+                                      blurRadius: 30,
+                                      spreadRadius: 4,
+                                    ),
+                                  ],
+                                ),
+                                padding: EdgeInsets.all(3),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.surfaceContainer,
+                                  ),
+                                  child: ClipOval(
+                                    child: _buildAvatarImage(authVM.user, 90),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: -2,
+                                bottom: -2,
+                                child: Container(
+                                  padding: EdgeInsets.all(7),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.background,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.camera_alt_rounded,
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
                             ],
-                          ),
-                          padding: const EdgeInsets.all(3),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.surfaceContainer,
-                            ),
-                            child: ClipOval(
-                              child: authVM.user?.photoUrl != null &&
-                                      authVM.user!.photoUrl!.isNotEmpty
-                                  ? Image.network(
-                                      authVM.user!.photoUrl!,
-                                      width: 90,
-                                      height: 90,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stack) =>
-                                          Container(
-                                        color: AppColors.surfaceContainer,
-                                        child: const Icon(
-                                          Icons.person,
-                                          size: 44,
-                                          color: AppColors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    )
-                                  : Image.asset(
-                                      'assets/images/profile_avatar.png',
-                                      width: 90,
-                                      height: 90,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stack) =>
-                                          Container(
-                                        color: AppColors.surfaceContainer,
-                                        child: const Icon(
-                                          Icons.person,
-                                          size: 44,
-                                          color: AppColors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ),
-                            ),
                           ),
                         );
                       },
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 10),
+                    TextButton.icon(
+                      onPressed: _editProfile,
+                      icon: Icon(Icons.edit_rounded, size: 16),
+                      label: Text('Edit Profile'),
+                    ),
+                    SizedBox(height: 20),
                     Consumer<AuthViewModel>(
                       builder: (context, authVM, child) {
                         return Column(
                           children: [
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 24),
+                              padding: EdgeInsets.symmetric(horizontal: 24),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
@@ -521,10 +788,9 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            SizedBox(height: 6),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 24),
+                              padding: EdgeInsets.symmetric(horizontal: 24),
                               child: Text(
                                 authVM.user?.email ?? 'Not signed in',
                                 maxLines: 1,
@@ -537,9 +803,9 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                     ),
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             Container(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 6,
                               ),
@@ -568,7 +834,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                         ? AppColors.success
                                         : AppColors.textMuted,
                                   ),
-                                  const SizedBox(width: 6),
+                                  SizedBox(width: 6),
                                   Text(
                                     authVM.isAuthenticated
                                         ? 'Signed in'
@@ -591,104 +857,285 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                         );
                       },
                     ),
-                    const SizedBox(height: 28),
+                    SizedBox(height: 28),
                   ],
                 ),
               ),
-
-              // API & Server Settings
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
-                      GlassCard(
-                        padding: const EdgeInsets.all(20),
-                        borderRadius: 18,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.cyanNeon
-                                        .withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(12),
+                      // Developer settings (hidden; long-press App Version)
+                      if (_showDeveloperOptions) ...[
+                        GlassCard(
+                          padding: EdgeInsets.all(20),
+                          borderRadius: 18,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.cyanNeon
+                                          .withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      Icons.dns_rounded,
+                                      color: AppColors.cyanNeon,
+                                      size: 22,
+                                    ),
                                   ),
-                                  child: const Icon(
-                                    Icons.dns_rounded,
-                                    color: AppColors.cyanNeon,
-                                    size: 22,
+                                  SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      'API & Server Settings',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.onSurface,
+                                          ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'API & Server Settings',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.onSurface,
-                                        ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Consumer<SettingsViewModel>(
-                                  builder: (context, settings, child) {
-                                    final connected = settings.isConnected;
-                                    final color = settings.isTesting
-                                        ? AppColors.warning
-                                        : connected
-                                            ? AppColors.success
-                                            : AppColors.error;
-                                    final label = settings.isTesting
-                                        ? 'Testing...'
-                                        : connected
-                                            ? '${settings.latencyMs ?? 0}ms'
-                                            : 'Offline';
-                                    return GestureDetector(
-                                      onTap: () => settings.testConnection(),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: color.withValues(alpha: 0.15),
-                                          borderRadius:
-                                              BorderRadius.circular(9999),
-                                          border: Border.all(
-                                            color: color.withValues(alpha: 0.3),
+                                  SizedBox(width: 8),
+                                  Consumer<SettingsViewModel>(
+                                    builder: (context, settings, child) {
+                                      final connected = settings.isConnected;
+                                      final color = settings.isTesting
+                                          ? AppColors.warning
+                                          : connected
+                                              ? AppColors.success
+                                              : AppColors.error;
+                                      final label = settings.isTesting
+                                          ? 'Testing...'
+                                          : connected
+                                              ? '${settings.latencyMs ?? 0}ms'
+                                              : 'Offline';
+                                      return GestureDetector(
+                                        onTap: () => settings.testConnection(),
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color:
+                                                color.withValues(alpha: 0.15),
+                                            borderRadius:
+                                                BorderRadius.circular(9999),
+                                            border: Border.all(
+                                              color:
+                                                  color.withValues(alpha: 0.3),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(
+                                                width: 8,
+                                                height: 8,
+                                                decoration: BoxDecoration(
+                                                  color: color,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              SizedBox(width: 6),
+                                              Text(
+                                                label,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelSmall
+                                                    ?.copyWith(
+                                                      color: color,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontFamily:
+                                                          'JetBrains Mono',
+                                                    ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                              width: 8,
-                                              height: 8,
-                                              decoration: BoxDecoration(
-                                                color: color,
-                                                shape: BoxShape.circle,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 18),
+                              _buildTextField(
+                                label: 'Python Stitching Backend URL',
+                                hint: 'https://your-server.example.com',
+                              ),
+                              SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Saved automatically. Hosted API works 24/7.',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: AppColors.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () async {
+                                      final settings =
+                                          context.read<SettingsViewModel>();
+                                      _urlCtrl.text = settings.defaultCloudUrl;
+                                      await settings.resetBackendUrl();
+                                      if (!mounted) return;
+                                      _showSnack(
+                                        settings.isConnected
+                                            ? 'Connected to cloud server'
+                                            : 'Cannot reach cloud server',
+                                        error: !settings.isConnected,
+                                      );
+                                    },
+                                    child: Text('Use Cloud'),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 8),
+                              Consumer<SettingsViewModel>(
+                                builder: (context, settings, child) {
+                                  return SizedBox(
+                                    width: double.infinity,
+                                    child: OutlinedButton(
+                                      onPressed: settings.isTesting
+                                          ? null
+                                          : () async {
+                                              final ok = await settings
+                                                  .testConnection();
+                                              if (!context.mounted) return;
+                                              _showSnack(
+                                                ok
+                                                    ? 'Connected to ${settings.backendUrl}'
+                                                    : 'Cannot reach ${settings.backendUrl}',
+                                                error: !ok,
+                                              );
+                                            },
+                                      style: OutlinedButton.styleFrom(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 16,
+                                        ),
+                                        side: BorderSide(
+                                          color: AppColors.outlineVariant,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                        ),
+                                      ),
+                                      child: settings.isTesting
+                                          ? SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: AppColors.primary,
                                               ),
+                                            )
+                                          : Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.wifi_tethering_rounded,
+                                                  color: AppColors.onSurface,
+                                                  size: 18,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Test Connection',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .labelLarge
+                                                      ?.copyWith(
+                                                        color:
+                                                            AppColors.onSurface,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
+                                              ],
                                             ),
-                                            const SizedBox(width: 6),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 20),
+
+                        // Storage & Database Section
+                        GlassCard(
+                          padding: EdgeInsets.all(20),
+                          borderRadius: 18,
+                          child: Consumer<SettingsViewModel>(
+                            builder: (context, settings, child) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.onSurfaceVariant
+                                              .withValues(alpha: 0.1),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Icon(
+                                          Icons.storage_rounded,
+                                          color: AppColors.onSurfaceVariant,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
                                             Text(
-                                              label,
+                                              'Storage & Local Database',
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.copyWith(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.onSurface,
+                                                  ),
+                                            ),
+                                            SizedBox(height: 2),
+                                            Text(
+                                              '${settings.totalSizeLabel} used on this device',
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .labelSmall
                                                   ?.copyWith(
-                                                    color: color,
-                                                    fontWeight: FontWeight.w600,
+                                                    color: AppColors
+                                                        .onSurfaceVariant,
                                                     fontFamily:
                                                         'JetBrains Mono',
                                                   ),
@@ -696,129 +1143,215 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                           ],
                                         ),
                                       ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 18),
-                            _buildTextField(
-                              label: 'Python Stitching Backend URL',
-                              hint: 'https://your-server.example.com',
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Saved automatically. Hosted API works 24/7.',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall
-                                        ?.copyWith(
-                                          color: AppColors.onSurfaceVariant,
+                                      IconButton(
+                                        tooltip: 'Refresh storage',
+                                        onPressed: () async {
+                                          await settings.refreshStorage();
+                                          if (!mounted) return;
+                                          _showSnack('Storage stats refreshed');
+                                        },
+                                        icon: Icon(
+                                          Icons.refresh_rounded,
+                                          color: AppColors.cyanNeon,
+                                          size: 20,
                                         ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                TextButton(
-                                  onPressed: () async {
-                                    final settings =
-                                        context.read<SettingsViewModel>();
-                                    _urlCtrl.text = settings.defaultCloudUrl;
-                                    await settings.resetBackendUrl();
-                                    if (!mounted) return;
-                                    _showSnack(
-                                      settings.isConnected
-                                          ? 'Connected to cloud server'
-                                          : 'Cannot reach cloud server',
-                                      error: !settings.isConnected,
-                                    );
-                                  },
-                                  child: const Text('Use Cloud'),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Consumer<SettingsViewModel>(
-                              builder: (context, settings, child) {
-                                return SizedBox(
-                                  width: double.infinity,
-                                  child: OutlinedButton(
-                                    onPressed: settings.isTesting
-                                        ? null
-                                        : () async {
-                                            final ok =
-                                                await settings.testConnection();
-                                            if (!context.mounted) return;
-                                            _showSnack(
-                                              ok
-                                                  ? 'Connected to ${settings.backendUrl}'
-                                                  : 'Cannot reach ${settings.backendUrl}',
-                                              error: !ok,
-                                            );
-                                          },
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 16,
+                                  SizedBox(height: 14),
+                                  _StorageBar(
+                                    cacheBytes: settings.cacheBytes,
+                                    databaseBytes: settings.databaseBytes,
+                                    imageBytes: settings.imageBytes,
+                                  ),
+                                  SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 12,
+                                    runSpacing: 4,
+                                    children: [
+                                      _LegendDot(
+                                        color: AppColors.warning,
+                                        label: 'Cache',
                                       ),
-                                      side: BorderSide(
-                                        color: AppColors.outlineVariant,
+                                      _LegendDot(
+                                        color: AppColors.cyanNeon,
+                                        label: 'Database',
                                       ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
+                                      _LegendDot(
+                                        color: AppColors.primary,
+                                        label: 'Panoramas',
                                       ),
-                                    ),
-                                    child: settings.isTesting
-                                        ? const SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: AppColors.primary,
+                                    ],
+                                  ),
+                                  SizedBox(height: 16),
+                                  _StorageRow(
+                                    icon: Icons.folder_rounded,
+                                    label: 'Cached files',
+                                    value: settings.cacheSizeLabel,
+                                    onTap: _confirmClearCache,
+                                  ),
+                                  SizedBox(height: 4),
+                                  _StorageRow(
+                                    icon: Icons.dataset_rounded,
+                                    label: 'Saved panoramas',
+                                    value:
+                                        '${settings.projectCount} • ${settings.imageSizeLabel}',
+                                    onTap: () => context.go('/gallery'),
+                                  ),
+                                  SizedBox(height: 4),
+                                  _StorageRow(
+                                    icon: Icons.storage_rounded,
+                                    label: 'Local database',
+                                    value: settings.databaseSizeLabel,
+                                    onTap: _openDatabaseSheet,
+                                  ),
+                                  SizedBox(height: 4),
+                                  _StorageRow(
+                                    icon: Icons.history_rounded,
+                                    label: 'Stitch history',
+                                    value: '${settings.historyCount} records',
+                                    onTap: _openHistorySheet,
+                                  ),
+                                  SizedBox(height: 16),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: settings.isClearingCache
+                                              ? null
+                                              : _confirmClearCache,
+                                          style: OutlinedButton.styleFrom(
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 14,
                                             ),
-                                          )
-                                        : Row(
+                                            side: BorderSide(
+                                              color: AppColors.error
+                                                  .withValues(alpha: 0.6),
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                          ),
+                                          child: Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              const Icon(
-                                                Icons.wifi_tethering_rounded,
-                                                color: AppColors.onSurface,
-                                                size: 18,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                'Test Connection',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .labelLarge
-                                                    ?.copyWith(
-                                                      color:
-                                                          AppColors.onSurface,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
+                                              if (settings.isClearingCache)
+                                                SizedBox(
+                                                  width: 16,
+                                                  height: 16,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: AppColors.error,
+                                                  ),
+                                                )
+                                              else
+                                                Icon(
+                                                  Icons
+                                                      .cleaning_services_rounded,
+                                                  color: AppColors.error,
+                                                  size: 18,
+                                                ),
+                                              SizedBox(width: 6),
+                                              Flexible(
+                                                child: Text(
+                                                  settings.isClearingCache
+                                                      ? 'Clearing...'
+                                                      : 'Clear Cache',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .labelLarge
+                                                      ?.copyWith(
+                                                        color: AppColors.error,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
                                               ),
                                             ],
                                           ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 10),
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: settings.historyCount == 0
+                                              ? null
+                                              : _confirmClearHistory,
+                                          style: OutlinedButton.styleFrom(
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 14,
+                                            ),
+                                            side: BorderSide(
+                                              color: AppColors.outlineVariant,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Clear History',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelLarge
+                                                ?.copyWith(
+                                                  color:
+                                                      settings.historyCount == 0
+                                                          ? AppColors.textMuted
+                                                          : AppColors.onSurface,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
-                            ),
-                          ],
+                                ],
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
+                        SizedBox(height: 20),
+                      ],
 
-                      // Storage & Database Section
-                      GlassCard(
-                        padding: const EdgeInsets.all(20),
-                        borderRadius: 18,
-                        child: Consumer<SettingsViewModel>(
-                          builder: (context, settings, child) {
-                            return Column(
+                      // Appearance Section
+                      Consumer<SettingsViewModel>(
+                        builder: (context, settings, child) {
+                          Widget modeChip(ThemeMode mode, String label) {
+                            final selected = settings.themeMode == mode;
+                            return ChoiceChip(
+                              label: Text(label),
+                              selected: selected,
+                              onSelected: (_) => settings.setThemeMode(mode),
+                              selectedColor:
+                                  AppColors.primary.withValues(alpha: 0.25),
+                              backgroundColor: AppColors.surfaceContainerHigh,
+                              side: BorderSide(
+                                color: selected
+                                    ? AppColors.primary
+                                    : AppColors.outlineVariant,
+                              ),
+                              labelStyle: TextStyle(
+                                color: selected
+                                    ? AppColors.primary
+                                    : AppColors.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            );
+                          }
+
+                          return GlassCard(
+                            padding: EdgeInsets.all(20),
+                            borderRadius: 18,
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
@@ -827,26 +1360,24 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                       width: 44,
                                       height: 44,
                                       decoration: BoxDecoration(
-                                        color: AppColors.onSurfaceVariant
-                                            .withValues(alpha: 0.1),
+                                        color: AppColors.primary
+                                            .withValues(alpha: 0.12),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
-                                      child: const Icon(
-                                        Icons.storage_rounded,
-                                        color: AppColors.onSurfaceVariant,
+                                      child: Icon(
+                                        Icons.brightness_6_rounded,
+                                        color: AppColors.primary,
                                         size: 22,
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Storage & Local Database',
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
+                                            'Appearance',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .titleMedium
@@ -856,200 +1387,41 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                                   color: AppColors.onSurface,
                                                 ),
                                           ),
-                                          const SizedBox(height: 2),
+                                          SizedBox(height: 2),
                                           Text(
-                                            '${settings.totalSizeLabel} used on this device',
+                                            'Choose light or dark mode',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .labelSmall
                                                 ?.copyWith(
                                                   color: AppColors
                                                       .onSurfaceVariant,
-                                                  fontFamily: 'JetBrains Mono',
                                                 ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    IconButton(
-                                      tooltip: 'Refresh storage',
-                                      onPressed: () async {
-                                        await settings.refreshStorage();
-                                        if (!mounted) return;
-                                        _showSnack('Storage stats refreshed');
-                                      },
-                                      icon: const Icon(
-                                        Icons.refresh_rounded,
-                                        color: AppColors.cyanNeon,
-                                        size: 20,
-                                      ),
-                                    ),
                                   ],
                                 ),
-                                const SizedBox(height: 14),
-                                _StorageBar(
-                                  cacheBytes: settings.cacheBytes,
-                                  databaseBytes: settings.databaseBytes,
-                                  imageBytes: settings.imageBytes,
-                                ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: 16),
                                 Wrap(
-                                  spacing: 12,
-                                  runSpacing: 4,
+                                  spacing: 10,
+                                  runSpacing: 8,
                                   children: [
-                                    _LegendDot(
-                                      color: AppColors.warning,
-                                      label: 'Cache',
-                                    ),
-                                    _LegendDot(
-                                      color: AppColors.cyanNeon,
-                                      label: 'Database',
-                                    ),
-                                    _LegendDot(
-                                      color: AppColors.primary,
-                                      label: 'Panoramas',
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
-                                _StorageRow(
-                                  icon: Icons.folder_rounded,
-                                  label: 'Cached files',
-                                  value: settings.cacheSizeLabel,
-                                  onTap: _confirmClearCache,
-                                ),
-                                const SizedBox(height: 4),
-                                _StorageRow(
-                                  icon: Icons.dataset_rounded,
-                                  label: 'Saved panoramas',
-                                  value:
-                                      '${settings.projectCount} • ${settings.imageSizeLabel}',
-                                  onTap: () => context.go('/gallery'),
-                                ),
-                                const SizedBox(height: 4),
-                                _StorageRow(
-                                  icon: Icons.storage_rounded,
-                                  label: 'Local database',
-                                  value: settings.databaseSizeLabel,
-                                  onTap: _openDatabaseSheet,
-                                ),
-                                const SizedBox(height: 4),
-                                _StorageRow(
-                                  icon: Icons.history_rounded,
-                                  label: 'Stitch history',
-                                  value: '${settings.historyCount} records',
-                                  onTap: _openHistorySheet,
-                                ),
-                                const SizedBox(height: 16),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        onPressed: settings.isClearingCache
-                                            ? null
-                                            : _confirmClearCache,
-                                        style: OutlinedButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 14,
-                                          ),
-                                          side: BorderSide(
-                                            color: AppColors.error
-                                                .withValues(alpha: 0.6),
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            if (settings.isClearingCache)
-                                              const SizedBox(
-                                                width: 16,
-                                                height: 16,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: AppColors.error,
-                                                ),
-                                              )
-                                            else
-                                              const Icon(
-                                                Icons.cleaning_services_rounded,
-                                                color: AppColors.error,
-                                                size: 18,
-                                              ),
-                                            const SizedBox(width: 6),
-                                            Flexible(
-                                              child: Text(
-                                                settings.isClearingCache
-                                                    ? 'Clearing...'
-                                                    : 'Clear Cache',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .labelLarge
-                                                    ?.copyWith(
-                                                      color: AppColors.error,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        onPressed: settings.historyCount == 0
-                                            ? null
-                                            : _confirmClearHistory,
-                                        style: OutlinedButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 14,
-                                          ),
-                                          side: BorderSide(
-                                            color: AppColors.outlineVariant,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Clear History',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge
-                                              ?.copyWith(
-                                                color:
-                                                    settings.historyCount == 0
-                                                        ? AppColors.textMuted
-                                                        : AppColors.onSurface,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                      ),
-                                    ),
+                                    modeChip(ThemeMode.light, 'Light'),
+                                    modeChip(ThemeMode.dark, 'Dark'),
                                   ],
                                 ),
                               ],
-                            );
-                          },
-                        ),
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: 20),
 
                       // App Info Section
                       GlassCard(
-                        padding: const EdgeInsets.all(20),
+                        padding: EdgeInsets.all(20),
                         borderRadius: 18,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1069,74 +1441,88 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                         ),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _appVersion,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelSmall
-                                      ?.copyWith(
-                                        color: AppColors.onSurface,
-                                        fontFamily: 'JetBrains Mono',
-                                      ),
+                                SizedBox(width: 8),
+                                GestureDetector(
+                                  onLongPress: () {
+                                    setState(() {
+                                      _showDeveloperOptions =
+                                          !_showDeveloperOptions;
+                                    });
+                                    _showSnack(
+                                      _showDeveloperOptions
+                                          ? 'Developer options shown'
+                                          : 'Developer options hidden',
+                                    );
+                                  },
+                                  child: Text(
+                                    _appVersion,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: AppColors.onSurface,
+                                          fontFamily: 'JetBrains Mono',
+                                        ),
+                                  ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
-                            Divider(color: AppColors.outlineVariant),
-                            const SizedBox(height: 4),
-                            Consumer<SettingsViewModel>(
-                              builder: (context, settings, child) {
-                                return InkWell(
-                                  onTap: () => settings.testConnection(),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 10,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            'Backend server',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.copyWith(
-                                                  color: AppColors
-                                                      .onSurfaceVariant,
-                                                ),
+                            SizedBox(height: 12),
+                            SizedBox(height: 4),
+                            if (_showDeveloperOptions)
+                              Consumer<SettingsViewModel>(
+                                builder: (context, settings, child) {
+                                  return InkWell(
+                                    onTap: () => settings.testConnection(),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              'Backend server',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: AppColors
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Flexible(
-                                          child: Text(
-                                            settings.isConnected
-                                                ? 'Online'
-                                                : 'Offline',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.end,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelSmall
-                                                ?.copyWith(
-                                                  color: settings.isConnected
-                                                      ? AppColors.success
-                                                      : AppColors.error,
-                                                  fontFamily: 'JetBrains Mono',
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                          SizedBox(width: 8),
+                                          Flexible(
+                                            child: Text(
+                                              settings.isConnected
+                                                  ? 'Online'
+                                                  : 'Offline',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.end,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelSmall
+                                                  ?.copyWith(
+                                                    color: settings.isConnected
+                                                        ? AppColors.success
+                                                        : AppColors.error,
+                                                    fontFamily:
+                                                        'JetBrains Mono',
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
+                                  );
+                                },
+                              ),
                             Divider(color: AppColors.outlineVariant),
                             InkWell(
                               onTap: () {
@@ -1149,8 +1535,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                               },
                               borderRadius: BorderRadius.circular(8),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                                padding: EdgeInsets.symmetric(vertical: 10),
                                 child: Row(
                                   children: [
                                     Expanded(
@@ -1166,7 +1551,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                             ),
                                       ),
                                     ),
-                                    const Icon(
+                                    Icon(
                                       Icons.chevron_right_rounded,
                                       color: AppColors.onSurfaceVariant,
                                       size: 20,
@@ -1178,7 +1563,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      SizedBox(height: 32),
 
                       Consumer<AuthViewModel>(
                         builder: (context, authVM, child) {
@@ -1188,7 +1573,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                             child: OutlinedButton(
                               onPressed: _signOut,
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: AppColors.error),
+                                side: BorderSide(color: AppColors.error),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
                                 ),
@@ -1207,7 +1592,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                           );
                         },
                       ),
-                      const SizedBox(height: 112),
+                      SizedBox(height: 112),
                     ],
                   ),
                 ),
@@ -1232,7 +1617,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                 color: AppColors.onSurfaceVariant,
               ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surfaceContainerHigh,
@@ -1240,7 +1625,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
             border: Border.all(color: AppColors.outlineVariant),
           ),
           child: TextFormField(
-            key: const ValueKey('backend_url_field'),
+            key: ValueKey('backend_url_field'),
             controller: _urlCtrl,
             keyboardType: TextInputType.url,
             autocorrect: false,
@@ -1257,7 +1642,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                     color: AppColors.outline,
                   ),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.all(16),
+              contentPadding: EdgeInsets.all(16),
             ),
           ),
         ),
@@ -1271,7 +1656,7 @@ class _StorageBar extends StatelessWidget {
   final int databaseBytes;
   final int imageBytes;
 
-  const _StorageBar({
+  _StorageBar({
     required this.cacheBytes,
     required this.databaseBytes,
     required this.imageBytes,
@@ -1326,7 +1711,7 @@ class _LegendDot extends StatelessWidget {
   final Color color;
   final String label;
 
-  const _LegendDot({required this.color, required this.label});
+  _LegendDot({required this.color, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -1338,7 +1723,7 @@ class _LegendDot extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 5),
+        SizedBox(width: 5),
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -1358,7 +1743,7 @@ class _StorageRow extends StatelessWidget {
   final String value;
   final VoidCallback? onTap;
 
-  const _StorageRow({
+  _StorageRow({
     required this.icon,
     required this.label,
     required this.value,
@@ -1368,11 +1753,11 @@ class _StorageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      padding: EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
           Icon(icon, color: AppColors.onSurfaceVariant, size: 18),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Expanded(
             child: Text(
               label,
@@ -1383,7 +1768,7 @@ class _StorageRow extends StatelessWidget {
                   ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Flexible(
             child: Text(
               value,
@@ -1397,8 +1782,8 @@ class _StorageRow extends StatelessWidget {
             ),
           ),
           if (onTap != null) ...[
-            const SizedBox(width: 2),
-            const Icon(
+            SizedBox(width: 2),
+            Icon(
               Icons.chevron_right_rounded,
               color: AppColors.textMuted,
               size: 18,

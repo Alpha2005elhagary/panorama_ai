@@ -11,7 +11,7 @@ import '../../data/models/panorama_project.dart';
 import '../viewmodels/viewmodels.dart';
 
 class HomeDashboardView extends StatefulWidget {
-  const HomeDashboardView({super.key});
+  HomeDashboardView({super.key});
 
   @override
   State<HomeDashboardView> createState() => _HomeDashboardViewState();
@@ -24,6 +24,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<SettingsViewModel>().ensureLoaded();
+        context.read<GalleryViewModel>().loadProjects();
       }
     });
   }
@@ -34,7 +35,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Sharing is not available on this device.'),
           backgroundColor: AppColors.error,
         ),
@@ -67,7 +68,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
       context: context,
       backgroundColor: AppColors.surfaceContainer,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
@@ -78,7 +79,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
               maxHeight: MediaQuery.of(context).size.height * 0.75,
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +94,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -122,9 +123,9 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                     ],
                   ),
                   if (showPerformance && total > 0) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     GlassCard(
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.all(14),
                       borderRadius: 14,
                       child: Row(
                         children: [
@@ -153,10 +154,10 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   if (recent.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      padding: EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(
                           'No activity yet. Stitch your first panorama to see it here.',
@@ -189,7 +190,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                     AppColors.primary.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.panorama_photosphere_rounded,
                                 color: AppColors.primary,
                                 size: 20,
@@ -270,7 +271,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      bottomNavigationBar: const PanoramaBottomNav(currentIndex: 0),
+      bottomNavigationBar: PanoramaBottomNav(currentIndex: 0),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -281,11 +282,11 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
             await context.read<SettingsViewModel>().refresh();
           },
           child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -308,7 +309,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                         color: AppColors.textSecondary,
                                       ),
                                 ),
-                                const SizedBox(height: 2),
+                                SizedBox(height: 2),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
@@ -329,7 +330,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Container(
                             width: 40,
                             height: 40,
@@ -345,7 +346,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                 IconButton(
                                   padding: EdgeInsets.zero,
                                   tooltip: 'Recent activity',
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.notifications_none_rounded,
                                     color: AppColors.onSurface,
                                     size: 20,
@@ -360,7 +361,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                     child: Container(
                                       width: 6,
                                       height: 6,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: AppColors.cyanNeon,
                                         shape: BoxShape.circle,
                                       ),
@@ -369,42 +370,19 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(12),
-                              border:
-                                  Border.all(color: AppColors.outlineVariant),
-                            ),
-                            child: IconButton(
-                              padding: EdgeInsets.zero,
-                              tooltip: 'Sign out',
-                              icon: const Icon(
-                                Icons.logout_rounded,
-                                color: AppColors.error,
-                                size: 20,
-                              ),
-                              onPressed: () async {
-                                await context.read<AuthViewModel>().signOut();
-                                if (context.mounted) context.go('/login');
-                              },
-                            ),
-                          ),
+
                         ],
                       )
                           .animate()
                           .fadeIn(delay: 100.ms)
                           .slideY(begin: -0.15, end: 0),
 
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       // Live server status pill; tap to re-test the connection.
                       GestureDetector(
                         onTap: () => settingsVM.testConnection(),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
                           ),
@@ -440,7 +418,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                   shape: BoxShape.circle,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              SizedBox(width: 6),
                               Text(
                                 settingsVM.isTesting
                                     ? 'Checking Server...'
@@ -464,7 +442,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                         ),
                       ),
 
-                      const SizedBox(height: 20),
+                      SizedBox(height: 20),
 
                       // Hero Card matching home_dashboard/code.html
                       Container(
@@ -477,7 +455,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                             BoxShadow(
                               color: AppColors.primary.withValues(alpha: 0.15),
                               blurRadius: 28,
-                              offset: const Offset(0, 10),
+                              offset: Offset(0, 10),
                             ),
                           ],
                         ),
@@ -517,7 +495,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.all(20),
+                                padding: EdgeInsets.all(20),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.end,
@@ -532,7 +510,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                             fontWeight: FontWeight.w700,
                                           ),
                                     ),
-                                    const SizedBox(height: 6),
+                                    SizedBox(height: 6),
                                     Text(
                                       'Align and blend multi-frame captures with OpenCV homography in seconds.',
                                       style: Theme.of(context)
@@ -543,7 +521,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                             height: 1.4,
                                           ),
                                     ),
-                                    const SizedBox(height: 16),
+                                    SizedBox(height: 16),
                                     DecoratedBox(
                                       decoration: BoxDecoration(
                                         gradient: AppColors.primaryGradient,
@@ -553,7 +531,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                             color: AppColors.primary
                                                 .withValues(alpha: 0.35),
                                             blurRadius: 16,
-                                            offset: const Offset(0, 6),
+                                            offset: Offset(0, 6),
                                           ),
                                         ],
                                       ),
@@ -561,7 +539,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.transparent,
                                           shadowColor: Colors.transparent,
-                                          padding: const EdgeInsets.symmetric(
+                                          padding: EdgeInsets.symmetric(
                                             horizontal: 20,
                                             vertical: 12,
                                           ),
@@ -571,7 +549,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                           ),
                                         ),
                                         onPressed: () => context.go('/studio'),
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.auto_awesome_rounded,
                                           size: 18,
                                           color: AppColors.onPrimary,
@@ -602,12 +580,12 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                 ),
               ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
+              SliverToBoxAdapter(child: SizedBox(height: 20)),
 
               // Live stats from the local database
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
                       _StatCard(
@@ -620,7 +598,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                           .animate()
                           .fadeIn(delay: 400.ms)
                           .slideY(begin: 0.15, end: 0),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12),
                       _StatCard(
                         label: 'Avg Time',
                         value: total == 0
@@ -637,7 +615,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                           .animate()
                           .fadeIn(delay: 500.ms)
                           .slideY(begin: 0.15, end: 0),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12),
                       _StatCard(
                         label: 'HD Exports',
                         value: '$hdExports',
@@ -653,12 +631,12 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                 ),
               ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 28)),
+              SliverToBoxAdapter(child: SizedBox(height: 28)),
 
               // Recent Projects Header
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -679,7 +657,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                       TextButton.icon(
                         onPressed: () => context.go('/gallery'),
                         iconAlignment: IconAlignment.end,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.chevron_right_rounded,
                           size: 18,
                           color: AppColors.cyanNeon,
@@ -697,7 +675,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                 ).animate().fadeIn(delay: 700.ms),
               ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              SliverToBoxAdapter(child: SizedBox(height: 12)),
 
               // Horizontal Recent Projects Carousel from real saved projects
               SliverToBoxAdapter(
@@ -705,7 +683,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                   height: 204,
                   child: recent.isEmpty
                       ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: EdgeInsets.symmetric(horizontal: 20),
                           child: Container(
                             width: double.infinity,
                             decoration: BoxDecoration(
@@ -714,16 +692,16 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                               border:
                                   Border.all(color: AppColors.outlineVariant),
                             ),
-                            padding: const EdgeInsets.all(20),
+                            padding: EdgeInsets.all(20),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.photo_library_outlined,
                                   color: AppColors.textMuted,
                                   size: 32,
                                 ),
-                                const SizedBox(height: 10),
+                                SizedBox(height: 10),
                                 Text(
                                   'No panoramas saved yet',
                                   style: Theme.of(context)
@@ -732,10 +710,10 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                                       ?.copyWith(
                                           color: AppColors.textSecondary),
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: 8),
                                 TextButton(
                                   onPressed: () => context.go('/studio'),
-                                  child: const Text('Open Stitching Studio'),
+                                  child: Text('Open Stitching Studio'),
                                 ),
                               ],
                             ),
@@ -743,10 +721,10 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
                         )
                       : ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: EdgeInsets.symmetric(horizontal: 20),
                           itemCount: recent.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(width: 14),
+                              SizedBox(width: 14),
                           itemBuilder: (context, index) {
                             final p = recent[index];
                             return _RecentProjectCard(
@@ -771,7 +749,7 @@ class _HomeDashboardViewState extends State<HomeDashboardView> {
               ),
 
               // Clearance for floating bottom navigation dock
-              const SliverToBoxAdapter(child: SizedBox(height: 112)),
+              SliverToBoxAdapter(child: SizedBox(height: 112)),
             ],
           ),
         ),
@@ -785,7 +763,7 @@ class _MiniMetric extends StatelessWidget {
   final String value;
   final Color color;
 
-  const _MiniMetric({
+  _MiniMetric({
     required this.label,
     required this.value,
     required this.color,
@@ -805,7 +783,7 @@ class _MiniMetric extends StatelessWidget {
                 fontSize: 10,
               ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -830,7 +808,7 @@ class _StatCard extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
 
-  const _StatCard({
+  _StatCard({
     required this.label,
     required this.value,
     required this.delta,
@@ -845,7 +823,7 @@ class _StatCard extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: GlassCard(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           borderRadius: 16,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -859,7 +837,7 @@ class _StatCard extends StatelessWidget {
                       fontSize: 11,
                     ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -872,7 +850,7 @@ class _StatCard extends StatelessWidget {
                       ),
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 delta,
                 maxLines: 1,
@@ -897,7 +875,7 @@ class _RecentProjectCard extends StatelessWidget {
   final VoidCallback onShare;
   final VoidCallback onFavorite;
 
-  const _RecentProjectCard({
+  _RecentProjectCard({
     required this.project,
     required this.onTap,
     required this.onShare,
@@ -923,13 +901,13 @@ class _RecentProjectCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(20)),
+                      BorderRadius.vertical(top: Radius.circular(20)),
                   child: ProjectImageView(
                     project: project,
                     width: 190,
                     height: 116,
                     fit: BoxFit.cover,
-                    fallback: () => const ProjectImageFallback(
+                    fallback: () => ProjectImageFallback(
                       width: 190,
                       height: 116,
                       iconSize: 36,
@@ -941,7 +919,7 @@ class _RecentProjectCard extends StatelessWidget {
                   left: 10,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppColors.background.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(9999),
@@ -966,7 +944,7 @@ class _RecentProjectCard extends StatelessWidget {
                     onTap: onFavorite,
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
-                      padding: const EdgeInsets.all(8),
+                      padding: EdgeInsets.all(8),
                       child: Icon(
                         project.isFavorite
                             ? Icons.favorite_rounded
@@ -982,7 +960,7 @@ class _RecentProjectCard extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+              padding: EdgeInsets.fromLTRB(12, 12, 4, 12),
               child: Row(
                 children: [
                   Expanded(
@@ -999,7 +977,7 @@ class _RecentProjectCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
                           '${project.formattedDate} • ${project.frameCount} frames',
                           style:
@@ -1016,12 +994,12 @@ class _RecentProjectCard extends StatelessWidget {
                   IconButton(
                     tooltip: 'Share',
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
+                    constraints: BoxConstraints(
                       minWidth: 36,
                       minHeight: 36,
                     ),
                     onPressed: onShare,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.share_rounded,
                       color: AppColors.textSecondary,
                       size: 16,

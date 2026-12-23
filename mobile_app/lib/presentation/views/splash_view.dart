@@ -6,7 +6,7 @@ import '../viewmodels/auth_viewmodel.dart';
 import '../../di/service_locator.dart';
 
 class SplashView extends StatefulWidget {
-  const SplashView({super.key});
+  SplashView({super.key});
 
   @override
   State<SplashView> createState() => _SplashViewState();
@@ -20,7 +20,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 2400),
+      duration: Duration(milliseconds: 2400),
       vsync: this,
     )..repeat(reverse: true);
 
@@ -28,7 +28,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    Future.delayed(const Duration(milliseconds: 2500), () {
+    Future.delayed(Duration(milliseconds: 2500), () {
       if (!mounted) return;
       final auth = context.read<AuthViewModel>();
       final seenOnboarding =
@@ -56,7 +56,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -108,7 +108,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                               height: 96,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
-                                gradient: const LinearGradient(
+                                gradient: LinearGradient(
                                   colors: [AppColors.primary, AppColors.primaryContainer],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -125,7 +125,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                                   ),
                                 ],
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.panorama_photosphere_rounded,
                                 size: 48,
                                 color: AppColors.onPrimary,
@@ -135,7 +135,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                         );
                       },
                     ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 // Title - PANORAMA AI
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -145,7 +145,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 // Subtitle
                 Text(
                   'Seamless Vision. Infinite Horizons.',
@@ -155,10 +155,10 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                     letterSpacing: 0.3,
                   ),
                 ),
-                const SizedBox(height: 48),
+                SizedBox(height: 48),
                 // Loading status
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainer,
                     borderRadius: BorderRadius.circular(9999),
@@ -171,12 +171,12 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.cyanNeon,
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Text(
                         'Initializing Vision Engine...',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -187,7 +187,7 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 SizedBox(
                   width: 24,
                   height: 24,
