@@ -406,29 +406,19 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
 
   Widget _buildAvatarImage(AppUser? user, double size) {
     final avatarPath = user?.avatarPath;
+    ImageProvider provider;
     if (avatarPath != null &&
         avatarPath.isNotEmpty &&
         File(avatarPath).existsSync()) {
-      return Image.file(
-        File(avatarPath),
-        key: ValueKey(avatarPath),
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stack) => _avatarFallback(size),
-      );
+      provider = FileImage(File(avatarPath));
+    } else if (user?.photoUrl != null && user!.photoUrl!.isNotEmpty) {
+      provider = NetworkImage(user.photoUrl!);
+    } else {
+      provider = const AssetImage('assets/images/profile_avatar.png');
     }
-    if (user?.photoUrl != null && user!.photoUrl!.isNotEmpty) {
-      return Image.network(
-        user.photoUrl!,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stack) => _avatarFallback(size),
-      );
-    }
-    return Image.asset(
-      'assets/images/profile_avatar.png',
+    return Image(
+      image: provider,
+      key: ValueKey(avatarPath ?? user?.photoUrl ?? 'default'),
       width: size,
       height: size,
       fit: BoxFit.cover,
@@ -534,20 +524,22 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                             ),
                           ),
                           child: ClipOval(
-                            child: avatarPath != null &&
-                                    avatarPath!.isNotEmpty &&
-                                    File(avatarPath!).existsSync()
-                                ? Image.file(
-                                    File(avatarPath!),
-                                    key: ValueKey(avatarPath),
-                                    width: 98,
-                                    height: 98,
-                                    fit: BoxFit.cover,
-                                  )
-                                : _buildAvatarImage(
-                                    authVM.user?.copyWith(clearAvatar: true),
-                                    98,
-                                  ),
+                            child: Image(
+                              image: avatarPath != null &&
+                                      avatarPath!.isNotEmpty &&
+                                      File(avatarPath!).existsSync()
+                                  ? FileImage(File(avatarPath!))
+                                  : (authVM.user?.photoUrl != null &&
+                                          authVM.user!.photoUrl!.isNotEmpty
+                                      ? NetworkImage(authVM.user!.photoUrl!)
+                                      : const AssetImage(
+                                          'assets/images/profile_avatar.png')),
+                              width: 98,
+                              height: 98,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stack) =>
+                                  _avatarFallback(98),
+                            ),
                           ),
                         ),
                         GestureDetector(
