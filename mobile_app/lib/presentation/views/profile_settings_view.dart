@@ -410,9 +410,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
         File(avatarPath).existsSync()) {
       return Image.file(
         File(avatarPath),
-        key: ValueKey(
-          'avatar-$avatarPath-${File(avatarPath).existsSync() ? File(avatarPath).lastModifiedSync().millisecondsSinceEpoch : 0}',
-        ),
+        key: ValueKey(avatarPath),
         width: size,
         height: size,
         fit: BoxFit.cover,
@@ -455,17 +453,34 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
         return StatefulBuilder(
           builder: (context, setSheetState) {
             Future<void> pickPhoto() async {
-              final picker = ImagePicker();
-              final picked = await picker.pickImage(
-                source: ImageSource.gallery,
-                imageQuality: 90,
-                maxWidth: 1200,
-              );
-              if (picked == null) return;
-              final dir = await getApplicationDocumentsDirectory();
-              final dest = File('${dir.path}/profile_avatar.jpg');
-              await File(picked.path).copy(dest.path);
-              setSheetState(() => avatarPath = dest.path);
+              try {
+                final picker = ImagePicker();
+                final picked = await picker.pickImage(
+                  source: ImageSource.gallery,
+                  imageQuality: 90,
+                  maxWidth: 1200,
+                );
+                if (picked == null) return;
+                final dir = await getApplicationDocumentsDirectory();
+                final dest = File(
+                  '${dir.path}/profile_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
+                );
+                await File(picked.path).copy(dest.path);
+                // Remove older avatar files to avoid buildup.
+                try {
+                  for (final f in dir.listSync()) {
+                    if (f is File &&
+                        f.path.contains('profile_avatar_') &&
+                        f.path != dest.path) {
+                      f.deleteSync();
+                    }
+                  }
+                } catch (_) {}
+                setSheetState(() => avatarPath = dest.path);
+              } catch (e) {
+                if (!mounted) return;
+                _showSnack('Could not load image: $e', error: true);
+              }
             }
 
             Future<void> save() async {
@@ -477,20 +492,28 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                 saving = true;
                 error = null;
               });
-              final ok = await authVM.updateProfileName(nameCtrl.text);
-              if (ok) {
-                await authVM.updateProfileAvatar(avatarPath);
+              try {
+                final ok = await authVM.updateProfileName(nameCtrl.text);
+                if (ok) {
+                  await authVM.updateProfileAvatar(avatarPath);
+                }
+                if (!sheetContext.mounted) return;
+                if (ok) {
+                  Navigator.of(sheetContext).pop();
+                  _showSnack('Profile updated');
+                  return;
+                }
+                setSheetState(() {
+                  saving = false;
+                  error = authVM.errorMessage ?? 'Could not update profile.';
+                });
+              } catch (e) {
+                if (!sheetContext.mounted) return;
+                setSheetState(() {
+                  saving = false;
+                  error = 'Could not update profile: $e';
+                });
               }
-              if (!sheetContext.mounted) return;
-              if (ok) {
-                Navigator.of(sheetContext).pop();
-                _showSnack('Profile updated');
-                return;
-              }
-              setSheetState(() {
-                saving = false;
-                error = authVM.errorMessage ?? 'Could not update profile.';
-              });
             }
 
             return Padding(
@@ -541,9 +564,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                     File(avatarPath!).existsSync()
                                 ? Image.file(
                                     File(avatarPath!),
-                                    key: ValueKey(
-                                      'edit-$avatarPath-${File(avatarPath!).existsSync() ? File(avatarPath!).lastModifiedSync().millisecondsSinceEpoch : 0}',
-                                    ),
+                                    key: ValueKey(avatarPath),
                                     width: 98,
                                     height: 98,
                                     fit: BoxFit.cover,
