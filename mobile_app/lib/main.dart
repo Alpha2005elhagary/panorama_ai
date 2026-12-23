@@ -14,9 +14,6 @@ import 'package:panorama_mobile_app/presentation/routes/app_router.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Log uncaught Flutter errors to the console.
-  FlutterError.onError = FlutterError.dumpErrorToConsole;
-
   // Show a readable banner instead of the default red screen.
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return Material(
