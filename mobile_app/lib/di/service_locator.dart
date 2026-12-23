@@ -126,7 +126,32 @@ class ServiceLocator {
       signOutUseCase: signOutUseCase,
       updateNameUseCase: updateNameUseCase,
       localStorage: localStorage,
+      localDatabase: localDatabase,
     );
+
+    // Keep persisted data scoped to the signed-in user (avatar, history,
+    // gallery, panorama) and refresh the gallery whenever the account changes.
+    String? lastUid = authViewModel.user?.id;
+    localStorage.setUser(lastUid);
+    localDatabase.setUser(lastUid);
+    if (lastUid == null) {
+      galleryViewModel.clearProjects();
+    } else {
+      galleryViewModel.loadProjects();
+    }
+    authViewModel.addListener(() {
+      final uid = authViewModel.user?.id;
+      if (uid == lastUid) return;
+      lastUid = uid;
+      localStorage.setUser(uid);
+      localDatabase.setUser(uid);
+      if (uid == null) {
+        galleryViewModel.clearProjects();
+      } else {
+        galleryViewModel.loadProjects();
+      }
+    });
+
     authViewModel.attachToDeepLinks();
 
     studioViewModel = StudioViewModel(

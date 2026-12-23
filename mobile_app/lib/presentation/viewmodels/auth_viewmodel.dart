@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -6,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/services/deep_link_handler.dart';
+import '../../core/storage/local_database.dart';
 import '../../core/storage/local_storage_service.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/usecases/auth_usecases.dart';
@@ -37,6 +39,7 @@ class AuthViewModel extends ChangeNotifier {
   final SignOutUseCase _signOutUseCase;
   final UpdateNameUseCase _updateNameUseCase;
   final LocalStorageService _localStorage;
+  final LocalDatabase _localDatabase;
 
   AppUser? _user;
   bool _isLoading = false;
@@ -63,6 +66,7 @@ class AuthViewModel extends ChangeNotifier {
     required SignOutUseCase signOutUseCase,
     required UpdateNameUseCase updateNameUseCase,
     required LocalStorageService localStorage,
+    required LocalDatabase localDatabase,
   })  : _getCurrentUser = getCurrentUser,
         _createGoogleOAuthToken = createGoogleOAuthToken,
         _createAppleOAuthToken = createAppleOAuthToken,
@@ -73,7 +77,8 @@ class AuthViewModel extends ChangeNotifier {
         _resetPassword = resetPassword,
         _signOutUseCase = signOutUseCase,
         _updateNameUseCase = updateNameUseCase,
-        _localStorage = localStorage {
+        _localStorage = localStorage,
+        _localDatabase = localDatabase {
     unawaited(checkAuth());
   }
 
@@ -102,6 +107,7 @@ class AuthViewModel extends ChangeNotifier {
 
     final current = await _getCurrentUser();
     _localStorage.setUser(current?.id);
+    _localDatabase.setUser(current?.id);
     final savedAvatar = _localStorage.getAvatarPath();
     _user = current?.copyWith(avatarPath: savedAvatar);
     _status = _user != null ? AuthStatus.authenticated : AuthStatus.signedOut;
@@ -218,6 +224,8 @@ class AuthViewModel extends ChangeNotifier {
       notifyListeners();
       try {
         _user = await _createSessionFromToken(tokenId: tokenId, secret: secret);
+        _localStorage.setUser(_user?.id);
+        _localDatabase.setUser(_user?.id);
         _status = AuthStatus.authenticated;
         _errorMessage = null;
         _isLoading = false;
@@ -254,6 +262,8 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       _user = await _signInWithEmail(email: email, password: password);
+      _localStorage.setUser(_user?.id);
+      _localDatabase.setUser(_user?.id);
       _status = AuthStatus.authenticated;
       _isLoading = false;
       notifyListeners();
@@ -278,6 +288,8 @@ class AuthViewModel extends ChangeNotifier {
         email: email,
         password: password,
       );
+      _localStorage.setUser(_user?.id);
+      _localDatabase.setUser(_user?.id);
       _status = AuthStatus.authenticated;
       _isLoading = false;
       notifyListeners();
@@ -412,6 +424,7 @@ class AuthViewModel extends ChangeNotifier {
     }
 
         _localStorage.setUser(null);
+    _localDatabase.setUser(null);
     _user = null;
 
     _status = AuthStatus.signedOut;

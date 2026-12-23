@@ -12,11 +12,23 @@ class LocalDatabase {
   static LocalDatabase? _instance;
   Database? _db;
 
+  // Scopes gallery/history data to the signed-in user.
+  String? _currentUserId;
+
   LocalDatabase._();
 
   factory LocalDatabase() => _instance ??= LocalDatabase._();
 
   bool get isOpen => _db != null;
+
+  String? get currentUserId => _currentUserId;
+
+  /// Binds all queries to [userId]. Pass null to detach (sign out).
+  void setUser(String? userId) {
+    _currentUserId = userId;
+  }
+
+  String? get _userFilter => _currentUserId;
 
   Future<void> init() async {
     if (_db != null) return;
@@ -24,11 +36,12 @@ class LocalDatabase {
     final path = p.join(dir, 'panorama.db');
     _db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE projects (
             id TEXT PRIMARY KEY,
+            user_id TEXT,
             title TEXT NOT NULL,
             resolution_label TEXT NOT NULL,
             dimensions TEXT NOT NULL,
@@ -45,10 +58,21 @@ class LocalDatabase {
         await db.execute('''
           CREATE TABLE history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT,
             record TEXT NOT NULL,
             created_at TEXT NOT NULL
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          try {
+            await db.execute('ALTER TABLE projects ADD COLUMN user_id TEXT');
+          } catch (_) {}
+          try {
+            await db.execute('ALTER TABLE history ADD COLUMN user_id TEXT');
+          } catch (_) {}
+        }
       },
     );
     await _importLegacyData();
@@ -101,29 +125,40 @@ class LocalDatabase {
   }
 
   Future<List<PanoramaProject>> getProjects() async {
-    final rows = await _database.query('projects', orderBy: 'created_at DESC');
+    final uid = _currentUserId;
+    if (uid == null) return [];
+    final rows = await _database.query('projects',
+        where: 'user_id = ?', whereArgs: [uid], orderBy: 'created_at DESC');
     return rows.map(_projectFromRow).toList();
   }
 
   Future<void> insertProject(PanoramaProject project) async {
+    final row = _projectToRow(project);
+    row['user_id'] = _currentUserId;
     await _database.insert(
       'projects',
-      _projectToRow(project),
+      row,
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
   Future<void> deleteProject(String id) async {
-    await _database.delete('projects', where: 'id = ?', whereArgs: [id]);
+    final uid = _currentUserId;
+    if (uid == null) {
+      await _database.delete('projects', where: 'id = ?', whereArgs: [id]);
+    } else {
+      await _database.delete('projects',
+          where: 'id = ? AND user_id = ?', whereArgs: [id, uid]);
+    }
   }
 
   Future<void> toggleFavorite(String id) async {
-    final rows = await _database.query(
-      'projects',
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
+    final uid = _currentUserId;
+    final rows = uid == null
+        ? await _database.query('projects',
+            where: 'id = ?', whereArgs: [id], limit: 1)
+        : await _database.query('projects',
+            where: 'id = ? AND user_id = ?', whereArgs: [id, uid], limit: 1);
     if (rows.isEmpty) return;
     final project = _projectFromRow(rows.first);
     await insertProject(project.copyWith(isFavorite: !project.isFavorite));
@@ -162,7 +197,10 @@ class LocalDatabase {
   }
 
   Future<List<Map<String, dynamic>>> getHistory() async {
-    final rows = await _database.query('history', orderBy: 'id DESC');
+    final uid = _currentUserId;
+    if (uid == null) return [];
+    final rows = await _database.query('history',
+        where: 'user_id = ?', whereArgs: [uid], orderBy: 'id DESC');
     final result = <Map<String, dynamic>>[];
     for (final row in rows) {
       try {
@@ -181,6 +219,7 @@ class LocalDatabase {
   Future<void> insertHistory(Map<String, dynamic> record) async {
     final clean = Map<String, dynamic>.from(record)..remove('_row_id');
     await _database.insert('history', {
+      'user_id': _currentUserId,
       'record': jsonEncode(clean),
       'created_at':
           record['timestamp']?.toString() ?? DateTime.now().toIso8601String(),
@@ -188,20 +227,37 @@ class LocalDatabase {
   }
 
   Future<void> clearHistory() async {
-    await _database.delete('history');
+    final uid = _currentUserId;
+    if (uid == null) {
+      await _database.delete('history');
+    } else {
+      await _database.delete('history', where: 'user_id = ?', whereArgs: [uid]);
+    }
   }
 
   Future<void> deleteHistory(int id) async {
-    await _database.delete('history', where: 'id = ?', whereArgs: [id]);
+    final uid = _currentUserId;
+    if (uid == null) {
+      await _database.delete('history', where: 'id = ?', whereArgs: [id]);
+    } else {
+      await _database.delete('history',
+          where: 'id = ? AND user_id = ?', whereArgs: [id, uid]);
+    }
   }
 
   Future<int> getProjectCount() async {
-    final result = await _database.rawQuery('SELECT COUNT(*) AS c FROM projects');
+    final uid = _currentUserId;
+    if (uid == null) return 0;
+    final result = await _database.rawQuery(
+        'SELECT COUNT(*) AS c FROM projects WHERE user_id = ?', [uid]);
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
   Future<int> getHistoryCount() async {
-    final result = await _database.rawQuery('SELECT COUNT(*) AS c FROM history');
+    final uid = _currentUserId;
+    if (uid == null) return 0;
+    final result = await _database.rawQuery(
+        'SELECT COUNT(*) AS c FROM history WHERE user_id = ?', [uid]);
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
@@ -221,9 +277,11 @@ class LocalDatabase {
     }
   }
 
-  /// Deletes everything stored in the local database.
+  /// Deletes everything stored in the local database for the current user.
   Future<void> clearAll() async {
-    await _database.delete('projects');
-    await _database.delete('history');
+    final uid = _currentUserId;
+    if (uid == null) return;
+    await _database.delete('projects', where: 'user_id = ?', whereArgs: [uid]);
+    await _database.delete('history', where: 'user_id = ?', whereArgs: [uid]);
   }
 }

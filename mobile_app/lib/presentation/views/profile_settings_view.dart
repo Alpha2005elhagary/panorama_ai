@@ -526,7 +526,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                           ),
                           child: ClipOval(
                             child: Image(
-                              image: avatarPath != null &&
+                              image: (avatarPath != null &&
                                       avatarPath!.isNotEmpty &&
                                       File(avatarPath!).existsSync()
                                   ? FileImage(File(avatarPath!))
@@ -534,7 +534,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                                           authVM.user!.photoUrl!.isNotEmpty
                                       ? NetworkImage(authVM.user!.photoUrl!)
                                       : const AssetImage(
-                                          'assets/images/profile_avatar.png')),
+                                          'assets/images/profile_avatar.png'))) as ImageProvider<Object>,
                               width: 98,
                               height: 98,
                               fit: BoxFit.cover,
@@ -631,7 +631,6 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
         );
       },
     );
-    nameCtrl.dispose();
 
     if (result == null) return;
     try {

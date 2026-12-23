@@ -64,6 +64,11 @@ class GalleryViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearProjects() {
+    _projects = [];
+    notifyListeners();
+  }
+
   void setFilter(GalleryFilter filter) {
     _filter = filter;
     notifyListeners();
