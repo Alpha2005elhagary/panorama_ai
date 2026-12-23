@@ -116,8 +116,8 @@ def count_keypoints(image) -> int:
 
 def _resize_for_resolution(images, resolution: str):
     """Downscale input frames according to the selected output resolution."""
-    limits = {"balanced1080p": 1920, "fastPreview": 1280}
-    max_side = limits.get(resolution)
+    limits = {"original": 2600, "balanced1080p": 1920, "fastPreview": 1280}
+    max_side = limits.get(resolution, 2600)
     if max_side is None:
         return images
     resized = []
@@ -210,6 +210,17 @@ def stitch_images_cv(images, mode: str):
         panorama = _stitch_affine_pair(images)
         if panorama is not None:
             return panorama, time.perf_counter() - started
+
+    # Retry with the SCANS stitcher, which handles flatter or multi-frame
+    # captures better when the panorama stitcher cannot find enough overlap.
+    if mode != "openCvScans":
+        try:
+            scan_stitcher = cv2.Stitcher.create(cv2.Stitcher_SCANS)
+            scan_status, scan_panorama = scan_stitcher.stitch(images)
+            if scan_status == cv2.Stitcher_OK and scan_panorama is not None:
+                return scan_panorama, time.perf_counter() - started
+        except cv2.error:
+            pass
 
     error_messages = {
         cv2.Stitcher_ERR_NEED_MORE_IMGS: "Need more images (frames do not overlap enough)",
