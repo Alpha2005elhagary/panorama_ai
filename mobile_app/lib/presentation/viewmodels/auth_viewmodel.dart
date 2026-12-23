@@ -101,6 +101,7 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     final current = await _getCurrentUser();
+    _localStorage.setUser(current?.id);
     final savedAvatar = _localStorage.getAvatarPath();
     _user = current?.copyWith(avatarPath: savedAvatar);
     _status = _user != null ? AuthStatus.authenticated : AuthStatus.signedOut;
@@ -375,12 +376,13 @@ class AuthViewModel extends ChangeNotifier {
 
   /// Saves a local avatar image path (or clears it with null).
   Future<void> updateProfileAvatar(String? path) async {
-    // Clean up old avatar files when clearing.
+    // Clean up old avatar files when clearing (only this user's files).
     if (path == null || path.isEmpty) {
       try {
         final dir = await getApplicationDocumentsDirectory();
+        final uid = _user?.id ?? 'anon';
         for (final f in dir.listSync()) {
-          if (f is File && f.path.contains('profile_avatar')) {
+          if (f is File && f.path.contains('${uid}_profile_avatar')) {
             f.deleteSync();
           }
         }
@@ -409,7 +411,9 @@ class AuthViewModel extends ChangeNotifier {
       debugPrint('Auth: sign-out failed: $e');
     }
 
+        _localStorage.setUser(null);
     _user = null;
+
     _status = AuthStatus.signedOut;
     _errorMessage = null;
     _isLoading = false;

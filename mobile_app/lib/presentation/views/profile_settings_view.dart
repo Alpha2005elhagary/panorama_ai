@@ -451,14 +451,15 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
                 );
                 if (picked == null) return;
                 final dir = await getApplicationDocumentsDirectory();
+                final uid = authVM.user?.id ?? 'anon';
                 final dest = File(
-                  '${dir.path}/profile_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
+                  '${dir.path}/${uid}_profile_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
                 );
                 await File(picked.path).copy(dest.path);
                 try {
                   for (final f in dir.listSync()) {
                     if (f is File &&
-                        f.path.contains('profile_avatar_') &&
+                        f.path.contains('${uid}_profile_avatar_') &&
                         f.path != dest.path) {
                       f.deleteSync();
                     }
